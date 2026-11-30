@@ -112,3 +112,22 @@ jobs:
           echo "=== DIFF (official vs ours) ==="
           diff -u /tmp/our.sety /tmp/off.sety | head -200 || true
           fi
+
+      - name: Test BUILDBOT combo
+        working-directory: repo/immwrt
+        run: |
+          # 在已修正的 4 项基础上试 BUILDBOT，看能否命中官方 kmods hash 9695dbb0
+          sed -i '/^CONFIG_ALL_KMODS=y/a CONFIG_BUILDBOT=y' .config
+          make defconfig >/dev/null 2>&1
+          rm -rf build_dir/target-aarch64_generic_musl/linux-rockchip_armv8
+          make -j2 target/linux/compile >/tmp/prep3.log 2>&1 || { tail -10 /tmp/prep3.log; }
+          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
+          if [ -n "$VF" ]; then
+            echo "BUILDBOT_COMBO_VERMAGIC=$(cat $VF)"
+            grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/bb.sety
+            echo "BUILDBOT_COMBO_LINES=$(wc -l < /tmp/bb.sety)"
+            echo "=== BUILDBOT combo diff vs official ==="
+            diff -u /tmp/off.sety /tmp/bb.sety | head -100 || true
+          else
+            echo "BUILDBOT_COMBO_VERMAGIC=NONE"
+          fi
