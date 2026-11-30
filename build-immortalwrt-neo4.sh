@@ -152,6 +152,19 @@ write_config() {
     for kv in \
       "CONFIG_ALL_KMODS=y" \
       "CONFIG_ALL_NONSHARED=y" \
+      "CONFIG_BUILDBOT=y" \
+      "CONFIG_BUILD_LOG=y" \
+      "CONFIG_COLLECT_KERNEL_DEBUG=y" \
+      "CONFIG_REPRODUCIBLE_DEBUG_INFO=y" \
+      "CONFIG_DEVEL=y" \
+      "CONFIG_AUTOREMOVE=y" \
+      "CONFIG_DWARVES=y" \
+      "CONFIG_IB=y" \
+      "CONFIG_IMAGEOPT=y" \
+      "CONFIG_JSON_CYCLONEDX_SBOM=y" \
+      "CONFIG_MAKE_TOOLCHAIN=y" \
+      "CONFIG_SDK=y" \
+      "CONFIG_SDK_LLVM_BPF=y" \
       "CONFIG_KERNEL_ARM_PMU=y" \
       "CONFIG_KERNEL_ARM_PMUV3=y" \
       "CONFIG_KERNEL_BPF_EVENTS=y" \
@@ -217,11 +230,15 @@ build_native() {
   # 否则固件内置 distfeeds.list 里的官方 kmods 源无法满足 kmod 包的 kernel 依赖。
   info "校验 kmod 兼容性（vermagic）..."
   local EXPECT="9695dbb0de913313770c73e57b594a48"
-  local VF
+  local VF KV ACTUAL
   VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null || true)
-  [ -n "$VF" ] || die "找不到内核 .vermagic，无法校验 kmod 兼容性"
-  local ACTUAL
-  ACTUAL=$(tr -d '[:space:]' < "$VF")
+  if [ -n "$VF" ]; then
+    ACTUAL=$(tr -d '[:space:]' < "$VF")
+  else
+    KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null || true)
+    [ -n "$KV" ] || die "找不到 .vermagic 或 kernel.version，无法校验 kmod 兼容性"
+    ACTUAL=$(tr -d '[:space:]' < "$KV" | sed -E 's/^[^~]*~([0-9a-f]+)-r[0-9]+$/\1/')
+  fi
   info "  自编译 vermagic: $ACTUAL"
   info "  官方 vermagic  : $EXPECT"
   [ "$ACTUAL" = "$EXPECT" ] || die "vermagic 不一致：官方 kmod 将无法安装，请排查内核配置差异"
