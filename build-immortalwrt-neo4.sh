@@ -152,19 +152,6 @@ write_config() {
     for kv in \
       "CONFIG_ALL_KMODS=y" \
       "CONFIG_ALL_NONSHARED=y" \
-      "CONFIG_BUILDBOT=y" \
-      "CONFIG_BUILD_LOG=y" \
-      "CONFIG_COLLECT_KERNEL_DEBUG=y" \
-      "CONFIG_REPRODUCIBLE_DEBUG_INFO=y" \
-      "CONFIG_DEVEL=y" \
-      "CONFIG_AUTOREMOVE=y" \
-      "CONFIG_DWARVES=y" \
-      "CONFIG_IB=y" \
-      "CONFIG_IMAGEOPT=y" \
-      "CONFIG_JSON_CYCLONEDX_SBOM=y" \
-      "CONFIG_MAKE_TOOLCHAIN=y" \
-      "CONFIG_SDK=y" \
-      "CONFIG_SDK_LLVM_BPF=y" \
       "CONFIG_KERNEL_ARM_PMU=y" \
       "CONFIG_KERNEL_ARM_PMUV3=y" \
       "CONFIG_KERNEL_BPF_EVENTS=y" \

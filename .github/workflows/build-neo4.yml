@@ -131,20 +131,6 @@ jobs:
           # 这几行直接抄自官方 config.buildinfo（同 tag 同 target 的权威配置）。
           CONFIG_ALL_KMODS=y
           CONFIG_ALL_NONSHARED=y
-          # BUILDBOT 及其带出的全局开关：官方 release 全部开启，影响内核 .config.set
-          CONFIG_BUILDBOT=y
-          CONFIG_BUILD_LOG=y
-          CONFIG_COLLECT_KERNEL_DEBUG=y
-          CONFIG_REPRODUCIBLE_DEBUG_INFO=y
-          CONFIG_DEVEL=y
-          CONFIG_AUTOREMOVE=y
-          CONFIG_DWARVES=y
-          CONFIG_IB=y
-          CONFIG_IMAGEOPT=y
-          CONFIG_JSON_CYCLONEDX_SBOM=y
-          CONFIG_MAKE_TOOLCHAIN=y
-          CONFIG_SDK=y
-          CONFIG_SDK_LLVM_BPF=y
           CONFIG_KERNEL_ARM_PMU=y
           CONFIG_KERNEL_ARM_PMUV3=y
           CONFIG_KERNEL_BPF_EVENTS=y

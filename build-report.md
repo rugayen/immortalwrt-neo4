@@ -364,3 +364,336 @@ immortalwrt-rockchip-armv8-friendlyarm_nanopi-neo4.manifest                     
 沿用之前全部要求：v25.12.2 + GPT + 4GB 软件包空间 + LuCI 中文 + IPv6 + 只交付
 `*-eflasher.img.gz` 专用包（原生 sysupgrade 包不作为交付物）。编译成功后由 watchdog
 自动下载、生成 eFlasher 包，并复制到 `C:/Users/rugayen/Desktop`。
+
+## run 46408879561 — 失败（2026-11-30 12:42 UTC）
+
+- **失败步骤**：校验 kmod 兼容性（vermagic 必须与官方 kmods 一致）
+- **完整日志**：`logs/run46408879561_full.log`
+- **报错摘录**：`logs/run46408879561_errors.txt`
+- **自动初判**：真实编译/配置错误（非瞬时），交由自动闭环诊断并修复后重编译
+
+```text
+### 关键报错行
+153281:2026-11-30T12:33:49.7688687Z Download failed.
+153457:2026-11-30T12:33:52.1922031Z curl: (22) The requested URL returned error: 403
+153458:2026-11-30T12:33:52.1927675Z Download failed.
+153469:2026-11-30T12:33:52.7640391Z curl: (22) The requested URL returned error: 404
+153470:2026-11-30T12:33:52.7668418Z Download failed.
+153588:2026-11-30T12:33:54.4412593Z curl: (22) The requested URL returned error: 403
+153589:2026-11-30T12:33:54.4445817Z Download failed.
+153601:2026-11-30T12:33:54.9993897Z curl: (22) The requested URL returned error: 404
+153602:2026-11-30T12:33:55.0020097Z Download failed.
+154355:2026-11-30T12:34:00.7697768Z curl: (22) The requested URL returned error: 403
+154356:2026-11-30T12:34:00.7741501Z Download failed.
+154365:2026-11-30T12:34:01.3923136Z curl: (22) The requested URL returned error: 404
+154366:2026-11-30T12:34:01.3961168Z Download failed.
+154602:2026-11-30T12:34:06.0294358Z curl: (22) The requested URL returned error: 403
+154603:2026-11-30T12:34:06.0326801Z Download failed.
+154612:2026-11-30T12:34:06.3183148Z curl: (22) The requested URL returned error: 404
+154613:2026-11-30T12:34:06.3207828Z Download failed.
+154729:2026-11-30T12:34:06.5916233Z curl: (22) The requested URL returned error: 404
+154730:2026-11-30T12:34:06.5941429Z Download failed.
+155293:2026-11-30T12:34:12.9081631Z curl: (22) The requested URL returned error: 403
+155294:2026-11-30T12:34:12.9114566Z Download failed.
+155303:2026-11-30T12:34:13.4935552Z curl: (22) The requested URL returned error: 404
+155304:2026-11-30T12:34:13.4962301Z Download failed.
+155585:2026-11-30T12:34:16.8726948Z curl: (22) The requested URL returned error: 403
+155586:2026-11-30T12:34:16.8760962Z Download failed.
+155595:2026-11-30T12:34:17.4351757Z curl: (22) The requested URL returned error: 404
+155596:2026-11-30T12:34:17.4376712Z Download failed.
+156135:2026-11-30T12:34:22.5426366Z curl: (22) The requested URL returned error: 403
+156136:2026-11-30T12:34:22.5456259Z Download failed.
+156164:2026-11-30T12:34:23.1357019Z curl: (22) The requested URL returned error: 404
+156165:2026-11-30T12:34:23.1382657Z Download failed.
+156402:2026-11-30T12:34:25.6676278Z curl: (22) The requested URL returned error: 403
+156403:2026-11-30T12:34:25.6717636Z Download failed.
+156424:2026-11-30T12:34:26.2494443Z curl: (22) The requested URL returned error: 404
+156425:2026-11-30T12:34:26.2519821Z Download failed.
+157374:2026-11-30T12:34:37.8351735Z curl: (22) The requested URL returned error: 403
+157375:2026-11-30T12:34:37.8366857Z Download failed.
+157394:2026-11-30T12:34:38.4257717Z curl: (22) The requested URL returned error: 404
+157395:2026-11-30T12:34:38.4283121Z Download failed.
+157577:2026-11-30T12:34:40.7737784Z curl: (22) The requested URL returned error: 403
+157578:2026-11-30T12:34:40.7770384Z Download failed.
+157594:2026-11-30T12:34:41.3514894Z curl: (22) The requested URL returned error: 404
+157595:2026-11-30T12:34:41.3539447Z Download failed.
+157810:2026-11-30T12:34:48.8633909Z curl: (22) The requested URL returned error: 403
+157811:2026-11-30T12:34:48.8668103Z Download failed.
+157826:2026-11-30T12:34:49.4371515Z curl: (22) The requested URL returned error: 404
+157827:2026-11-30T12:34:49.4390065Z Download failed.
+158732:2026-11-30T12:35:17.4344318Z curl: (22) The requested URL returned error: 403
+158733:2026-11-30T12:35:17.4377188Z Download failed.
+158767:2026-11-30T12:35:17.9966760Z curl: (22) The requested URL returned error: 404
+158768:2026-11-30T12:35:17.9995622Z Download failed.
+159131:2026-11-30T12:35:20.7641206Z curl: (22) The requested URL returned error: 403
+159132:2026-11-30T12:35:20.7673923Z Download failed.
+159151:2026-11-30T12:35:21.1064870Z curl: (22) The requested URL returned error: 403
+159152:2026-11-30T12:35:21.1097739Z Download failed.
+159161:2026-11-30T12:35:21.6709512Z curl: (22) The requested URL returned error: 404
+159162:2026-11-30T12:35:21.6734833Z Download failed.
+160876:2026-11-30T12:35:49.7940833Z Download failed.
+162595:2026-11-30T12:38:40.4719611Z ##[error]vermagic 不一致：官方 kmod 将无法安装。
+162597:2026-11-30T12:38:40.4727771Z ##[error]Process completed with exit code 1.
+
+### 日志尾部（最后 60 行）
+2026-11-30T12:38:37.0530511Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:37.0591392Z export MAKEFLAGS= ;make -w -r package/index
+2026-11-30T12:38:37.0617024Z make[2]: Entering directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:37.3185486Z Generating package index...
+2026-11-30T12:38:37.3526464Z Index has 74 packages (of which 74 are new)
+2026-11-30T12:38:37.4354244Z Index has 93 packages (of which 93 are new)
+2026-11-30T12:38:37.5230348Z Index has 21 packages (of which 21 are new)
+2026-11-30T12:38:37.5616675Z Index has 1 packages (of which 1 are new)
+2026-11-30T12:38:37.6379061Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:37.6385943Z export MAKEFLAGS= ;make -w -r json_overview_image_info
+2026-11-30T12:38:37.6411171Z make[2]: Entering directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:37.8998979Z WORK_DIR=/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/json_info_files /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/scripts/json_overview_image_info.py /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/bin/targets/rockchip/armv8/profiles.json 
+2026-11-30T12:38:37.9423379Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:37.9430367Z export MAKEFLAGS= ;make -w -r checksum
+2026-11-30T12:38:37.9452800Z make[2]: Entering directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:38.3433345Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:38.3441963Z make[1]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T12:38:38.3483751Z ##[group]Run # ImmortalWrt 的内核模块按 vermagic 分目录发布，kmod 包对
+2026-11-30T12:38:38.3484107Z [36;1m# ImmortalWrt 的内核模块按 vermagic 分目录发布，kmod 包对[0m
+2026-11-30T12:38:38.3484420Z [36;1m# kernel (= LINUX_VERSION~VERMAGIC-rRELEASE) 有严格依赖。自编译内核的[0m
+2026-11-30T12:38:38.3484753Z [36;1m# .vermagic 必须与官方 kmods 目录的 hash 完全一致，apk 才能安装官方 kmod。[0m
+2026-11-30T12:38:38.3485118Z [36;1m# 官方 25.12.2 rockchip/armv8: 6.12.103-1-9695dbb0de913313770c73e57b594a48[0m
+2026-11-30T12:38:38.3485436Z [36;1mEXPECT="9695dbb0de913313770c73e57b594a48"[0m
+2026-11-30T12:38:38.3485784Z [36;1mVF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null)[0m
+2026-11-30T12:38:38.3486111Z [36;1mif [ -z "$VF" ]; then[0m
+2026-11-30T12:38:38.3486375Z [36;1m  echo "::error::找不到内核 .vermagic 文件，无法校验 kmod 兼容性"[0m
+2026-11-30T12:38:38.3486624Z [36;1m  exit 1[0m
+```
+
+**根因分析**：`vermagic = md5(sort(grep '=[ym]' .config.set))`，只由内核 `.config` 决定。
+官方 release 用 BUILDBOT 默认构建，其 `config.buildinfo`（同 tag v25.12.2 / 同 target rockchip/armv8）
+里有 15 个 `CONFIG_KERNEL_*=y`（BPF/FTRACE/KPROBES/DEBUG_INFO_BTF/NETKIT/XDP/ARM_PMU 等）
+和 `CONFIG_ALL_KMODS=y`+`ALL_NONSHARED=y`（让所有 kmod 包的 Kernel-Config 变成 `=m`）。
+我们此前用裸 defconfig，一项都没有 → `.config.set` 里 `=y/=m` 集合不同 → vermagic 不同。
+
+**解决方案**（commit `aba3d56`）：从官方 config.buildinfo 照抄这些内核/构建选项到
+workflow 与本地脚本的 `.config`；保留编译后的 vermagic 强校验作兜底。
+
+**修复提交**：`aba3d56` → 新 run `46421714596`，闭环监控后台任务 `OHtBRD`。
+
+- **经验**：要让自编译固件用官方 kmod，必须同时满足：① 固件源列表里有官方 kmods 源；
+  ② 自编译内核 vermagic 与官方 kmods 目录 hash 一致（复刻官方 buildbot 内核配置）。
+- **报错日志**：`logs/run46408879561_full.log` / `logs/run46408879561_errors.txt`
+
+## run 46421714596 — 失败（2026-11-30 16:33 UTC）
+
+- **失败步骤**：校验 kmod 兼容性（vermagic 必须与官方 kmods 一致）
+- **完整日志**：`logs/run46421714596_full.log`
+- **报错摘录**：`logs/run46421714596_errors.txt`
+- **自动初判**：真实编译/配置错误（非瞬时），交由自动闭环诊断并修复后重编译
+
+```text
+### 关键报错行
+246901:2026-11-30T16:17:26.4868224Z WARNING: Firmware file ucode20_sslpn.fw not found in the mapping lists
+246902:2026-11-30T16:17:26.4869024Z WARNING: Firmware file sslpn3bsinitvals21.fw not found in the mapping lists
+246903:2026-11-30T16:17:26.4869780Z WARNING: Firmware file n0initvals17.fw not found in the mapping lists
+246904:2026-11-30T16:17:26.4870234Z WARNING: Firmware file lcn2bsinitvals25.fw not found in the mapping lists
+246905:2026-11-30T16:17:26.4870685Z WARNING: Firmware file ucode22_sslpn.fw not found in the mapping lists
+246906:2026-11-30T16:17:26.4871130Z WARNING: Firmware file ucode20_sslpn_nobt.fw not found in the mapping lists
+246907:2026-11-30T16:17:26.4871615Z WARNING: Firmware file ucode32_mimo.fw not found in the mapping lists
+246908:2026-11-30T16:17:26.4872043Z WARNING: Firmware file ucode17_mimo.fw not found in the mapping lists
+246909:2026-11-30T16:17:26.4872486Z WARNING: Firmware file lcn0initvals25.fw not found in the mapping lists
+246910:2026-11-30T16:17:26.4873230Z WARNING: Firmware file sslpn4initvals22.fw not found in the mapping lists
+246911:2026-11-30T16:17:26.4873688Z WARNING: Firmware file lcn2initvals26.fw not found in the mapping lists
+246912:2026-11-30T16:17:26.4874131Z WARNING: Firmware file ucode24_mimo.fw not found in the mapping lists
+246913:2026-11-30T16:17:26.4874553Z WARNING: Firmware file ucode22_mimo.fw not found in the mapping lists
+246914:2026-11-30T16:17:26.4874995Z WARNING: Firmware file lcn0bsinitvals26.fw not found in the mapping lists
+246915:2026-11-30T16:17:26.4875458Z WARNING: Firmware file n0absinitvals11.fw not found in the mapping lists
+246916:2026-11-30T16:17:26.4875926Z WARNING: Firmware file sslpn4bsinitvals22.fw not found in the mapping lists
+246917:2026-11-30T16:17:26.4876386Z WARNING: Firmware file lp2initvals19.fw not found in the mapping lists
+246918:2026-11-30T16:17:26.4876827Z WARNING: Firmware file ucode19_sslpn.fw not found in the mapping lists
+246919:2026-11-30T16:17:26.4877348Z WARNING: Firmware file n2bsinitvals19.fw not found in the mapping lists
+246920:2026-11-30T16:17:26.4877804Z WARNING: Firmware file lp1initvals20.fw not found in the mapping lists
+246921:2026-11-30T16:17:26.4878236Z WARNING: Firmware file n1initvals20.fw not found in the mapping lists
+246922:2026-11-30T16:17:26.4878682Z WARNING: Firmware file sslpn2initvals19.fw not found in the mapping lists
+246923:2026-11-30T16:17:26.4879144Z WARNING: Firmware file lp2bsinitvals19.fw not found in the mapping lists
+246924:2026-11-30T16:17:26.4879589Z WARNING: Firmware file ucode16_lp.fw not found in the mapping lists
+246925:2026-11-30T16:17:26.4880031Z WARNING: Firmware file sslpn1initvals27.fw not found in the mapping lists
+246926:2026-11-30T16:17:26.4880499Z WARNING: Firmware file sslpn1bsinitvals20.fw not found in the mapping lists
+246927:2026-11-30T16:17:26.4880955Z WARNING: Firmware file ucode16_sslpn.fw not found in the mapping lists
+246928:2026-11-30T16:17:26.4881489Z WARNING: Firmware file lcn0initvals26.fw not found in the mapping lists
+246929:2026-11-30T16:17:26.4881952Z WARNING: Firmware file lcn1bsinitvals25.fw not found in the mapping lists
+246930:2026-11-30T16:17:26.4882412Z WARNING: Firmware file n18bsinitvals32.fw not found in the mapping lists
+246931:2026-11-30T16:17:26.4883048Z WARNING: Firmware file lcn2initvals25.fw not found in the mapping lists
+246932:2026-11-30T16:17:26.4883510Z WARNING: Firmware file lcn1initvals24.fw not found in the mapping lists
+246933:2026-11-30T16:17:26.4883949Z WARNING: Firmware file a0g0initvals9.fw not found in the mapping lists
+246934:2026-11-30T16:17:26.4884397Z WARNING: Firmware file sslpn3initvals21.fw not found in the mapping lists
+246935:2026-11-30T16:17:26.4884844Z WARNING: Firmware file a0g1initvals13.fw not found in the mapping lists
+246936:2026-11-30T16:17:26.4885295Z WARNING: Firmware file sslpn1initvals20.fw not found in the mapping lists
+246937:2026-11-30T16:17:26.4885752Z WARNING: Firmware file lcn1initvals26.fw not found in the mapping lists
+246938:2026-11-30T16:17:26.4886201Z WARNING: Firmware file lp1bsinitvals20.fw not found in the mapping lists
+249265:2026-11-30T16:17:44.0765505Z broadcom.mk:378: warning: overriding recipe for target '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/dl/broadcom-wl-5.100.138.tar.bz2'
+249266:2026-11-30T16:17:44.0766644Z broadcom.mk:95: warning: ignoring old recipe for target '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/dl/broadcom-wl-5.100.138.tar.bz2'
+250141:2026-11-30T16:19:08.8583564Z broadcom.mk:378: warning: overriding recipe for target '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/dl/broadcom-wl-5.100.138.tar.bz2'
+250142:2026-11-30T16:19:08.8584731Z broadcom.mk:95: warning: ignoring old recipe for target '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/dl/broadcom-wl-5.100.138.tar.bz2'
+251038:2026-11-30T16:20:33.9757529Z curl: (22) The requested URL returned error: 403
+251039:2026-11-30T16:20:33.9793942Z Download failed.
+251048:2026-11-30T16:20:33.9892365Z curl: (22) The requested URL returned error: 403
+251049:2026-11-30T16:20:33.9926077Z Download failed.
+251062:2026-11-30T16:20:34.9374940Z curl: (22) The requested URL returned error: 404
+251063:2026-11-30T16:20:34.9400877Z Download failed.
+251070:2026-11-30T16:20:34.9771017Z curl: (22) The requested URL returned error: 404
+251071:2026-11-30T16:20:34.9797008Z Download failed.
+252414:2026-11-30T16:21:58.8603791Z curl: (22) The requested URL returned error: 403
+252415:2026-11-30T16:21:58.8618477Z Download failed.
+252426:2026-11-30T16:21:59.5825938Z curl: (22) The requested URL returned error: 404
+252427:2026-11-30T16:21:59.5854825Z Download failed.
+254417:2026-11-30T16:24:33.3733727Z curl: (22) The requested URL returned error: 403
+254418:2026-11-30T16:24:33.3775938Z Download failed.
+254438:2026-11-30T16:24:34.1889204Z curl: (22) The requested URL returned error: 404
+254439:2026-11-30T16:24:34.1919289Z Download failed.
+258711:2026-11-30T16:28:31.1909580Z ##[error]vermagic 不一致：官方 kmod 将无法安装。
+258713:2026-11-30T16:28:31.1919489Z ##[error]Process completed with exit code 1.
+
+### 日志尾部（最后 60 行）
+2026-11-30T16:28:26.9050779Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:26.9122615Z export MAKEFLAGS= ;make -w -r package/index
+2026-11-30T16:28:26.9152533Z make[2]: Entering directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:27.2649708Z Generating package index...
+2026-11-30T16:28:27.6891336Z Index has 1196 packages (of which 1196 are new)
+2026-11-30T16:28:27.8357793Z Index has 149 packages (of which 149 are new)
+2026-11-30T16:28:27.8888497Z Index has 21 packages (of which 21 are new)
+2026-11-30T16:28:27.9356119Z Index has 1 packages (of which 1 are new)
+2026-11-30T16:28:28.0812660Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:28.0820723Z export MAKEFLAGS= ;make -w -r json_overview_image_info
+2026-11-30T16:28:28.0849079Z make[2]: Entering directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:28.4257237Z WORK_DIR=/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/json_info_files /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/scripts/json_overview_image_info.py /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/bin/targets/rockchip/armv8/profiles.json 
+2026-11-30T16:28:28.4780228Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:28.4788126Z export MAKEFLAGS= ;make -w -r checksum
+2026-11-30T16:28:28.4814866Z make[2]: Entering directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:28.9884008Z make[2]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:28.9895600Z make[1]: Leaving directory '/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt'
+2026-11-30T16:28:28.9976218Z ##[group]Run # ImmortalWrt 的内核模块按 vermagic 分目录发布，kmod 包对
+2026-11-30T16:28:28.9976668Z [36;1m# ImmortalWrt 的内核模块按 vermagic 分目录发布，kmod 包对[0m
+2026-11-30T16:28:28.9977199Z [36;1m# kernel (= LINUX_VERSION~VERMAGIC-rRELEASE) 有严格依赖。自编译内核的[0m
+2026-11-30T16:28:28.9977616Z [36;1m# .vermagic 必须与官方 kmods 目录的 hash 完全一致，apk 才能安装官方 kmod。[0m
+2026-11-30T16:28:28.9978067Z [36;1m# 官方 25.12.2 rockchip/armv8: 6.12.103-1-9695dbb0de913313770c73e57b594a48[0m
+2026-11-30T16:28:28.9978480Z [36;1mEXPECT="9695dbb0de913313770c73e57b594a48"[0m
+2026-11-30T16:28:28.9978923Z [36;1mVF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null)[0m
+2026-11-30T16:28:28.9979341Z [36;1mif [ -z "$VF" ]; then[0m
+2026-11-30T16:28:28.9979627Z [36;1m  echo "::error::找不到内核 .vermagic 文件，无法校验 kmod 兼容性"[0m
+2026-11-30T16:28:28.9979922Z [36;1m  exit 1[0m
+```
+
+**根因分析**：补了 15 个 `CONFIG_KERNEL_*` + `ALL_KMODS` 后 vermagic 从 `e4fbad4e` 变为
+`803fa880`，仍不等于官方 `9695dbb0`——说明还有全局开关差异。对照官方 config.buildinfo
+（同 tag/target）发现还有一批 BUILDBOT 全局开关未设（`COLLECT_KERNEL_DEBUG`、
+`REPRODUCIBLE_DEBUG_INFO`、`BUILD_LOG`、`SDK`、`IB` 等），这些会改变内核 DEBUG_INFO 类选项。
+
+**解决方案 / 修复提交**：`d68cb92` 把官方 buildinfo 里全部全局开关一次性补齐（不再逐项猜），
+并给 vermagic 校验加 `kernel.version` 兜底（BUILDBOT 清理 build_dir 时仍能读）。
+
+**新 run**：`46463660121`，闭环监控任务 `KdQLnx`。校验通过即交付；仍不一致则继续取证对齐。
+
+- **报错日志**：`logs/run46421714596_full.log` / `logs/run46421714596_errors.txt`
+
+## run 46463660121 — 失败（2026-11-30 20:08 UTC）
+
+- **失败步骤**：编译（降并行度 -j2，降低内存峰值）
+- **完整日志**：`logs/run46463660121_full.log`
+- **报错摘录**：`logs/run46463660121_errors.txt`
+- **自动初判**：真实编译/配置错误（非瞬时），交由自动闭环诊断并修复后重编译
+
+```text
+### 关键报错行
+182291:2026-11-30T19:58:48.8151424Z -- Looking for _isnan - not found
+182293:2026-11-30T19:58:48.8467465Z -- Looking for _finite - not found
+182303:2026-11-30T19:58:49.0929514Z -- Looking for _doprnt - not found
+182313:2026-11-30T19:58:49.3399850Z -- Looking for arc4random - not found
+184459:2026-11-30T19:59:04.8129818Z curl: (22) The requested URL returned error: 404
+184460:2026-11-30T19:59:04.8149785Z Download failed.
+184508:2026-11-30T19:59:07.3275945Z curl: (22) The requested URL returned error: 403
+184510:2026-11-30T19:59:07.3308424Z Download failed.
+186369:2026-11-30T20:00:01.5317437Z -- Looking for windows.h - not found
+186375:2026-11-30T20:00:01.7239480Z -- Looking for memfd_create - not found
+186377:2026-11-30T20:00:01.7576015Z -- Looking for secure_getenv - not found
+189194:2026-11-30T20:01:03.6936415Z checking for BSD- or MS-compatible name lister (nm)... grep: write error: Broken pipe
+189195:2026-11-30T20:01:03.7065754Z grep: write error: Broken pipe
+189196:2026-11-30T20:01:03.7255425Z grep: write error: Broken pipe
+189334:2026-11-30T20:01:06.6935549Z checking for BSD- or MS-compatible name lister (nm)... grep: write error: Broken pipe
+189335:2026-11-30T20:01:06.7080597Z grep: write error: Broken pipe
+189337:2026-11-30T20:01:06.7267163Z grep: write error: Broken pipe
+189549:2026-11-30T20:01:11.7259754Z checking for BSD- or MS-compatible name lister (nm)... grep: write error: Broken pipe
+189550:2026-11-30T20:01:11.7389927Z grep: write error: Broken pipe
+189552:2026-11-30T20:01:11.7574598Z grep: write error: Broken pipe
+189755:2026-11-30T20:01:17.3542911Z grep: write error: Broken pipe
+189757:2026-11-30T20:01:17.3670466Z grep: write error: Broken pipe
+189758:2026-11-30T20:01:17.3850378Z grep: write error: Broken pipe
+189826:2026-11-30T20:01:18.5155111Z /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/toolchain-aarch64_generic_gcc-14.3.0_musl/lib/gcc/aarch64-openwrt-linux-musl/14.3.0/../../../../aarch64-openwrt-linux-musl/bin/ld: cannot find gcrt1.o: No such file or directory
+189827:2026-11-30T20:01:18.5169125Z collect2: error: ld returned 1 exit status
+189918:2026-11-30T20:01:20.4432409Z checking for BSD- or MS-compatible name lister (nm)... grep: write error: Broken pipe
+189919:2026-11-30T20:01:20.4564437Z grep: write error: Broken pipe
+191926:2026-11-30T20:02:39.2484405Z checking for BSD- or MS-compatible name lister (nm)... grep: write error: Broken pipe
+191927:2026-11-30T20:02:39.2614173Z grep: write error: Broken pipe
+191928:2026-11-30T20:02:39.2799042Z grep: write error: Broken pipe
+192103:2026-11-30T20:02:42.5191051Z checking for BSD- or MS-compatible name lister (nm)... grep: write error: Broken pipe
+192104:2026-11-30T20:02:42.5325959Z grep: write error: Broken pipe
+192105:2026-11-30T20:02:42.5521807Z grep: write error: Broken pipe
+192319:2026-11-30T20:02:46.8555027Z checking for BSD- or MS-compatible name lister (nm)... grep: write error: Broken pipe
+192321:2026-11-30T20:02:46.8700153Z grep: write error: Broken pipe
+192322:2026-11-30T20:02:46.8902775Z grep: write error: Broken pipe
+194769:2026-11-30T20:04:27.2177521Z curl: (22) The requested URL returned error: 404
+194770:2026-11-30T20:04:27.2189205Z Download failed.
+194782:2026-11-30T20:04:30.5428457Z curl: (22) The requested URL returned error: 403
+194783:2026-11-30T20:04:30.5461434Z Download failed.
+195342:2026-11-30T20:04:37.2699878Z curl: (22) The requested URL returned error: 403
+195343:2026-11-30T20:04:37.2740448Z Download failed.
+195435:2026-11-30T20:04:38.2169392Z curl: (22) The requested URL returned error: 404
+195436:2026-11-30T20:04:38.2194683Z Download failed.
+205972:2026-11-30T20:05:51.9291938Z curl: (22) The requested URL returned error: 403
+206005:2026-11-30T20:05:51.9463904Z Download failed.
+206312:2026-11-30T20:05:52.7590865Z curl: (22) The requested URL returned error: 404
+206313:2026-11-30T20:05:52.7623248Z Download failed.
+215117:2026-11-30T20:06:23.2867264Z libbpf.c:46:10: fatal error: libelf.h: No such file or directory
+215121:2026-11-30T20:06:23.2889082Z make[7]: *** [/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/linux-6.12.103/tools/build/Makefile.build:106: /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/kselftests-bpf-6.12.103/tools/build/host/libbpf/staticobjs/libbpf.o] Error 1
+215122:2026-11-30T20:06:23.2892933Z make[6]: *** [Makefile:165: /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/kselftests-bpf-6.12.103/tools/build/host/libbpf/staticobjs/libbpf-in.o] Error 2
+215123:2026-11-30T20:06:23.2894077Z make[5]: *** [Makefile:143: all] Error 2
+215124:2026-11-30T20:06:23.2897619Z make[4]: *** [Makefile:414: /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/kselftests-bpf-6.12.103/tools/build/host/libbpf/libbpf.a] Error 2
+215126:2026-11-30T20:06:23.2932913Z make[3]: *** [Makefile:78: /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/kselftests-bpf-6.12.103/.built] Error 2
+215130:2026-11-30T20:06:23.2953451Z make[2]: *** [package/Makefile:188: package/devel/kselftests-bpf/compile] Error 1
+215131:2026-11-30T20:06:23.2954208Z make[2]: *** Waiting for unfinished jobs....
+239634:2026-11-30T20:07:23.8546265Z make[3]: [Makefile:75: compile] Error 1 (ignored)
+239638:2026-11-30T20:07:23.8620829Z make[1]: *** [package/Makefile:182: /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/stamp/.package_compile] Error 2
+239640:2026-11-30T20:07:23.8640186Z make: *** [/home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/include/toplevel.mk:233: world] Error 2
+239641:2026-11-30T20:07:23.8661359Z ##[error]Process completed with exit code 2.
+
+### 日志尾部（最后 60 行）
+2026-11-30T20:07:23.7783272Z SHELL= flock /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/packages/.pkgdir/kmod-fakelb/. /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/'
+2026-11-30T20:07:23.7785829Z touch /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp/.kmod-fakelb_installed
+2026-11-30T20:07:23.7841355Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
+2026-11-30T20:07:23.7842186Z 
+2026-11-30T20:07:23.7843793Z SHELL= flock /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/packages/.pkgdir/kmod-atusb/. /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/'
+2026-11-30T20:07:23.7846153Z touch /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp/.kmod-atusb_installed
+2026-11-30T20:07:23.7910701Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
+2026-11-30T20:07:23.7911875Z 
+2026-11-30T20:07:23.7914741Z SHELL= flock /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/packages/.pkgdir/kmod-at86rf230/. /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/'
+2026-11-30T20:07:23.7918237Z touch /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp/.kmod-at86rf230_installed
+2026-11-30T20:07:23.7977475Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
+2026-11-30T20:07:23.7978513Z 
+2026-11-30T20:07:23.7980136Z SHELL= flock /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/packages/.pkgdir/kmod-mrf24j40/. /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/'
+2026-11-30T20:07:23.7982450Z touch /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp/.kmod-mrf24j40_installed
+2026-11-30T20:07:23.8041879Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
+2026-11-30T20:07:23.8042823Z 
+2026-11-30T20:07:23.8045202Z SHELL= flock /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/packages/.pkgdir/kmod-cc2520/. /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/'
+2026-11-30T20:07:23.8049119Z touch /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp/.kmod-cc2520_installed
+2026-11-30T20:07:23.8107451Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
+2026-11-30T20:07:23.8108625Z 
+2026-11-30T20:07:23.8110990Z SHELL= flock /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/packages/.pkgdir/kmod-ca8210/. /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/'
+2026-11-30T20:07:23.8114242Z touch /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp/.kmod-ca8210_installed
+2026-11-30T20:07:23.8172759Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
+2026-11-30T20:07:23.8173954Z 
+2026-11-30T20:07:23.8176558Z SHELL= flock /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/tmp/.root-copy.flock -c 'cp -fpR /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/packages/.pkgdir/kmod-ieee802154-6lowpan/. /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/'
+2026-11-30T20:07:23.8180394Z touch /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp/.kmod-ieee802154-6lowpan_installed
+2026-11-30T20:07:23.8249179Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
+```
+
+**根因分析 / 解决方案 / 修复提交 / 新 run**：由自动闭环在诊断修复后回填。
+
+
+- **本次报错摘录已输出**：见上方代码块 / `logs/run46463660121_errors.txt`
+- **下一步**：自动闭环将分析根因、修改代码、push 并触发新 run，然后重启监控。

@@ -1,0 +1,108 @@
+name: Diagnose NEO4 vermagic (fast, no full build)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Install minimal deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential flex bison gawk gettext git libncurses5-dev \
+            libssl-dev python3 python3-setuptools python3-pyelftools \
+            rsync unzip zlib1g-dev file wget ccache
+
+      - name: Clone source + feeds
+        working-directory: repo
+        run: |
+          git clone --depth 1 --branch v25.12.2 https://github.com/immortalwrt/immortalwrt.git immwrt
+          cd immwrt
+          ./scripts/feeds update -a
+          ./scripts/feeds install packages luci routing telephony
+
+      - name: Apply NEO4 device + uboot patch (same as build)
+        working-directory: repo/immwrt
+        run: |
+          cat >> target/linux/rockchip/image/armv8.mk <<'EOF'
+
+          define Device/friendlyarm_nanopi-neo4
+            $(Device/rk3399)
+            DEVICE_VENDOR := FriendlyARM
+            DEVICE_MODEL := NanoPi NEO4
+            BOOT_FLOW := pine64-bin
+            DEVICE_PACKAGES := kmod-brcmfmac brcmfmac-firmware-43430-sdio brcmfmac-nvram-43430-sdio
+          endef
+          TARGET_DEVICES += friendlyarm_nanopi-neo4
+          EOF
+          sed -i 's|^\(  rock-5c-rk3588s\)$|\1 \\\n  nanopi-neo4-rk3399|' package/boot/uboot-rockchip/Makefile
+          cat > /tmp/ub.txt <<'UBEOF'
+
+          define U-Boot/nanopi-neo4-rk3399
+            $(U-Boot/rk3399/Default)
+            NAME:=NanoPi NEO4
+            BUILD_DEVICES:= \
+              friendlyarm_nanopi-neo4
+          endef
+          UBEOF
+          awk '/eval.*BuildPackage\/U-Boot/{while((getline l < "/tmp/ub.txt")>0) print l} {print}' \
+            package/boot/uboot-rockchip/Makefile > /tmp/ub.mk && mv /tmp/ub.mk package/boot/uboot-rockchip/Makefile
+
+      - name: Diagnose our config
+        working-directory: repo/immwrt
+        run: |
+          cat > .config <<'EOF'
+          CONFIG_TARGET_rockchip=y
+          CONFIG_TARGET_rockchip_armv8=y
+          CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-neo4=y
+          CONFIG_ALL_KMODS=y
+          CONFIG_ALL_NONSHARED=y
+          CONFIG_KERNEL_ARM_PMU=y
+          CONFIG_KERNEL_ARM_PMUV3=y
+          CONFIG_KERNEL_BPF_EVENTS=y
+          CONFIG_KERNEL_BPF_STREAM_PARSER=y
+          CONFIG_KERNEL_DEBUG_INFO_BTF=y
+          CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y
+          CONFIG_KERNEL_FTRACE=y
+          CONFIG_KERNEL_KPROBES=y
+          CONFIG_KERNEL_KPROBE_EVENTS=y
+          CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y
+          CONFIG_KERNEL_NETKIT=y
+          CONFIG_KERNEL_PERF_EVENTS=y
+          CONFIG_KERNEL_XDP_SOCKETS=y
+          CONFIG_KERNEL_BUILD_USER="buildbot"
+          CONFIG_KERNEL_BUILD_DOMAIN="buildbot.infra.immortalwrt.org"
+          EOF
+          make defconfig >/dev/null 2>&1
+          make -j2 target/linux/prepare >/tmp/prep.log 2>&1 || { tail -30 /tmp/prep.log; exit 1; }
+          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
+          echo "OUR_VERMAGIC=$(cat $VF)"
+          grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/our.sety
+          echo "OUR_SET_LINES=$(wc -l < /tmp/our.sety)"
+          echo "OUR_SET_MD5=$(cat /tmp/our.sety | md5sum | cut -d' ' -f1)"
+
+      - name: Diagnose official buildinfo config
+        working-directory: repo/immwrt
+        run: |
+          BASE="https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8"
+          curl -sL "$BASE/config.buildinfo" -o /tmp/official.config
+          # Official is MULTI_PROFILE; add our NEO4 device so the patched source covers it
+          echo 'CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-neo4=y' >> /tmp/official.config
+          cp /tmp/official.config .config
+          make defconfig >/dev/null 2>&1
+          rm -rf build_dir/target-aarch64_generic_musl/linux-rockchip_armv8
+          make -j2 target/linux/prepare >/tmp/prep2.log 2>&1 || { tail -30 /tmp/prep2.log; exit 1; }
+          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
+          echo "OFFICIAL_VERMAGIC=$(cat $VF)"
+          grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/off.sety
+          echo "OFFICIAL_SET_LINES=$(wc -l < /tmp/off.sety)"
+          echo "OFFICIAL_SET_MD5=$(cat /tmp/off.sety | md5sum | cut -d' ' -f1)"
+          echo "=== DIFF (official vs ours) ==="
+          diff -u /tmp/our.sety /tmp/off.sety | head -120 || true
