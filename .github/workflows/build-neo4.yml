@@ -164,6 +164,29 @@ jobs:
         working-directory: immwrt
         run: make -j2 V=s
 
+      - name: 校验 kmod 兼容性（vermagic 必须与官方 kmods 一致）
+        working-directory: immwrt
+        run: |
+          # ImmortalWrt 的内核模块按 vermagic 分目录发布，kmod 包对
+          # kernel (= LINUX_VERSION~VERMAGIC-rRELEASE) 有严格依赖。自编译内核的
+          # .vermagic 必须与官方 kmods 目录的 hash 完全一致，apk 才能安装官方 kmod。
+          # 官方 25.12.2 rockchip/armv8: 6.12.103-1-9695dbb0de913313770c73e57b594a48
+          EXPECT="9695dbb0de913313770c73e57b594a48"
+          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null)
+          if [ -z "$VF" ]; then
+            echo "::error::找不到内核 .vermagic 文件，无法校验 kmod 兼容性"
+            exit 1
+          fi
+          ACTUAL=$(tr -d '[:space:]' < "$VF")
+          echo "自编译 vermagic: $ACTUAL"
+          echo "官方 vermagic  : $EXPECT"
+          if [ "$ACTUAL" != "$EXPECT" ]; then
+            echo "::error::vermagic 不一致：官方 kmod 将无法安装。"
+            echo "自编译内核配置与 v25.12.2 官方 defconfig 存在差异，需排查 CONFIG_PACKAGE_kmod-* 是否改变了内核 .config。"
+            exit 1
+          fi
+          echo "校验通过：自编译内核可直接安装官方 kmods 源里的内核模块。"
+
       - name: 分区表转换为 GPT
         working-directory: immwrt
         run: |

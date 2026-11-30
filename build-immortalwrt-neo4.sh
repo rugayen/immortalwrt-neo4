@@ -189,6 +189,19 @@ build_native() {
   info "开始编译（jobs=$JOBS，预计 1~3 小时）..."
   make -j"$JOBS" V=s
 
+  # 校验 kmod 兼容性：自编译内核 .vermagic 必须与官方 kmods 目录 hash 一致，
+  # 否则固件内置 distfeeds.list 里的官方 kmods 源无法满足 kmod 包的 kernel 依赖。
+  info "校验 kmod 兼容性（vermagic）..."
+  local EXPECT="9695dbb0de913313770c73e57b594a48"
+  local VF
+  VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null || true)
+  [ -n "$VF" ] || die "找不到内核 .vermagic，无法校验 kmod 兼容性"
+  local ACTUAL
+  ACTUAL=$(tr -d '[:space:]' < "$VF")
+  info "  自编译 vermagic: $ACTUAL"
+  info "  官方 vermagic  : $EXPECT"
+  [ "$ACTUAL" = "$EXPECT" ] || die "vermagic 不一致：官方 kmod 将无法安装，请排查内核配置差异"
+
   info "分区表转换为 GPT ..."
   python3 "$SCRIPT_DIR/neo4-gpt-convert.py" bin/targets/rockchip/armv8 \
     || die "GPT 转换失败（需要 gdisk/sgdisk，请 apt install gdisk）"

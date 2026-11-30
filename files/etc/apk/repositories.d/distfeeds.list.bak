@@ -1,4 +1,6 @@
 # 2026-11-10: video feed disabled - 25.12.2 has no aarch64_generic/video/packages.adb (404 on every mirror)
+# 2026-11-30: 官方 kmods 源（按 vermagic 分目录），使 apk 能解析并安装官方内核模块。
+https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8/kmods/6.12.103-1-9695dbb0de913313770c73e57b594a48/packages.adb
 https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8/packages/packages.adb
 https://downloads.immortalwrt.org/releases/25.12.2/packages/aarch64_generic/base/packages.adb
 https://downloads.immortalwrt.org/releases/25.12.2/packages/aarch64_generic/luci/packages.adb
