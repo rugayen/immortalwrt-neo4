@@ -131,6 +131,10 @@ jobs:
           # 这几行直接抄自官方 config.buildinfo（同 tag 同 target 的权威配置）。
           CONFIG_ALL_KMODS=y
           CONFIG_ALL_NONSHARED=y
+          # DEVEL 让 kmod-usb-test(DEPENDS:=@DEVEL) 可见，ALL_KMODS 才能带出 CONFIG_USB_TEST=m
+          CONFIG_DEVEL=y
+          # 关掉 REDUCED，否则它与 DEBUG_INFO_BTF 互斥，BTF 三项会被 kconfig 回退掉
+          # CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
           CONFIG_KERNEL_ARM_PMU=y
           CONFIG_KERNEL_ARM_PMUV3=y
           CONFIG_KERNEL_BPF_EVENTS=y

@@ -152,6 +152,7 @@ write_config() {
     for kv in \
       "CONFIG_ALL_KMODS=y" \
       "CONFIG_ALL_NONSHARED=y" \
+      "CONFIG_DEVEL=y" \
       "CONFIG_KERNEL_ARM_PMU=y" \
       "CONFIG_KERNEL_ARM_PMUV3=y" \
       "CONFIG_KERNEL_BPF_EVENTS=y" \
@@ -169,6 +170,8 @@ write_config() {
       'CONFIG_KERNEL_BUILD_DOMAIN="buildbot.infra.immortalwrt.org"'; do
       echo "$kv"
     done
+    # 关掉 REDUCED，否则与 DEBUG_INFO_BTF 互斥，BTF 三项被 kconfig 回退
+    echo "# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set"
     # root 分区 4GB：squashfs 之外的空间由 fstools 作为 overlay（软件包可用空间）
     echo "CONFIG_TARGET_ROOTFS_PARTSIZE=4096"
     # 双保险：显式选中 NEO4 的 U-Boot 与 ATF 包，确保即使 defconfig 的 DEFAULT
