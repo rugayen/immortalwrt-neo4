@@ -81,12 +81,14 @@ jobs:
           CONFIG_KERNEL_BUILD_DOMAIN="buildbot.infra.immortalwrt.org"
           EOF
           make defconfig >/dev/null 2>&1
-          make -j2 target/linux/prepare >/tmp/prep.log 2>&1 || { tail -30 /tmp/prep.log; exit 1; }
+          make -j2 target/linux/compile >/tmp/prep.log 2>&1 || { tail -40 /tmp/prep.log; }
           VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
+          if [ -z "$VF" ]; then echo "OUR_VERMAGIC=NONE"; tail -20 /tmp/prep.log; else
           echo "OUR_VERMAGIC=$(cat $VF)"
           grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/our.sety
           echo "OUR_SET_LINES=$(wc -l < /tmp/our.sety)"
           echo "OUR_SET_MD5=$(cat /tmp/our.sety | md5sum | cut -d' ' -f1)"
+          fi
 
       - name: Diagnose official buildinfo config
         working-directory: repo/immwrt
@@ -98,11 +100,13 @@ jobs:
           cp /tmp/official.config .config
           make defconfig >/dev/null 2>&1
           rm -rf build_dir/target-aarch64_generic_musl/linux-rockchip_armv8
-          make -j2 target/linux/prepare >/tmp/prep2.log 2>&1 || { tail -30 /tmp/prep2.log; exit 1; }
+          make -j2 target/linux/compile >/tmp/prep2.log 2>&1 || { tail -40 /tmp/prep2.log; }
           VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
+          if [ -z "$VF" ]; then echo "OFFICIAL_VERMAGIC=NONE"; tail -20 /tmp/prep2.log; else
           echo "OFFICIAL_VERMAGIC=$(cat $VF)"
           grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/off.sety
           echo "OFFICIAL_SET_LINES=$(wc -l < /tmp/off.sety)"
           echo "OFFICIAL_SET_MD5=$(cat /tmp/off.sety | md5sum | cut -d' ' -f1)"
           echo "=== DIFF (official vs ours) ==="
-          diff -u /tmp/our.sety /tmp/off.sety | head -120 || true
+          diff -u /tmp/our.sety /tmp/off.sety | head -200 || true
+          fi
