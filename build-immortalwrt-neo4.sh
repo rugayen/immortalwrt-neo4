@@ -145,6 +145,30 @@ write_config() {
     echo "CONFIG_TARGET_rockchip=y"
     echo "CONFIG_TARGET_rockchip_armv8=y"
     echo "CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-neo4=y"
+    # ---- kmod 兼容性：复刻官方 v25.12.2 buildbot 的内核配置 ----
+    # 内核 .vermagic = md5(sort(grep '=[ym]' .config.set))；官方用 ALL_KMODS
+    # + 一批 CONFIG_KERNEL_* 构建。少任何一项 vermagic 都与官方 kmods 目录
+    # hash 不同，官方 kmod 将装不上。抄自官方 config.buildinfo（同 tag/target）。
+    for kv in \
+      "CONFIG_ALL_KMODS=y" \
+      "CONFIG_ALL_NONSHARED=y" \
+      "CONFIG_KERNEL_ARM_PMU=y" \
+      "CONFIG_KERNEL_ARM_PMUV3=y" \
+      "CONFIG_KERNEL_BPF_EVENTS=y" \
+      "CONFIG_KERNEL_BPF_STREAM_PARSER=y" \
+      "CONFIG_KERNEL_DEBUG_INFO_BTF=y" \
+      "CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y" \
+      "CONFIG_KERNEL_FTRACE=y" \
+      "CONFIG_KERNEL_KPROBES=y" \
+      "CONFIG_KERNEL_KPROBE_EVENTS=y" \
+      "CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y" \
+      "CONFIG_KERNEL_NETKIT=y" \
+      "CONFIG_KERNEL_PERF_EVENTS=y" \
+      "CONFIG_KERNEL_XDP_SOCKETS=y" \
+      'CONFIG_KERNEL_BUILD_USER="buildbot"' \
+      'CONFIG_KERNEL_BUILD_DOMAIN="buildbot.infra.immortalwrt.org"'; do
+      echo "$kv"
+    done
     # root 分区 4GB：squashfs 之外的空间由 fstools 作为 overlay（软件包可用空间）
     echo "CONFIG_TARGET_ROOTFS_PARTSIZE=4096"
     # 双保险：显式选中 NEO4 的 U-Boot 与 ATF 包，确保即使 defconfig 的 DEFAULT

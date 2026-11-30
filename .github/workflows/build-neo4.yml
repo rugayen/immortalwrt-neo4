@@ -124,6 +124,28 @@ jobs:
           CONFIG_TARGET_rockchip=y
           CONFIG_TARGET_rockchip_armv8=y
           CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-neo4=y
+          # ---- kmod 兼容性：复刻官方 v25.12.2 buildbot 的内核配置 ----
+          # 内核 .vermagic = md5(sort(grep '=[ym]' .config.set))。官方 release 用
+          # BUILDBOT 默认构建，开了 ALL_KMODS(所有 kmod 包=m) 和一批 CONFIG_KERNEL_*。
+          # 少任何一项都会让 vermagic 与官方 kmods 目录 hash 不同，官方 kmod 装不上。
+          # 这几行直接抄自官方 config.buildinfo（同 tag 同 target 的权威配置）。
+          CONFIG_ALL_KMODS=y
+          CONFIG_ALL_NONSHARED=y
+          CONFIG_KERNEL_ARM_PMU=y
+          CONFIG_KERNEL_ARM_PMUV3=y
+          CONFIG_KERNEL_BPF_EVENTS=y
+          CONFIG_KERNEL_BPF_STREAM_PARSER=y
+          CONFIG_KERNEL_DEBUG_INFO_BTF=y
+          CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y
+          CONFIG_KERNEL_FTRACE=y
+          CONFIG_KERNEL_KPROBES=y
+          CONFIG_KERNEL_KPROBE_EVENTS=y
+          CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y
+          CONFIG_KERNEL_NETKIT=y
+          CONFIG_KERNEL_PERF_EVENTS=y
+          CONFIG_KERNEL_XDP_SOCKETS=y
+          CONFIG_KERNEL_BUILD_USER="buildbot"
+          CONFIG_KERNEL_BUILD_DOMAIN="buildbot.infra.immortalwrt.org"
           CONFIG_PACKAGE_luci=y
           CONFIG_PACKAGE_luci-ssl=y
           # LuCI 简体中文语言包（ImmortalWrt luci feed 里 po 目录为 zh_Hans，
