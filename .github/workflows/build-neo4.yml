@@ -7,6 +7,10 @@ on:
 
 jobs:
   build:
+    # 需要写权限：把自编译同源 kmod 包发布到 GitHub Release（neo4-kmods tag），
+    # 作为固件 apk 源，解决官方 kmod vermagic 不匹配的问题。
+    permissions:
+      contents: write
     # GitHub 托管 runner（ubuntu-22.04，约 7GB 内存 / 14GB 磁盘）。本工作流已启用「释放磁盘空间」
     # 清理预装冗余软件（腾出 ~10-15GB）并降低编译并行度到 -j2，以尽量适配托管环境的资源限制。
     runs-on: ubuntu-22.04
@@ -190,35 +194,41 @@ jobs:
         working-directory: immwrt
         run: make -j2 V=s
 
-      - name: 校验 kmod 兼容性（vermagic 必须与官方 kmods 一致）
+      - name: 生成 self-hosted kmod 源并发布到 Releases
         working-directory: immwrt
         run: |
-          # ImmortalWrt 的内核模块按 vermagic 分目录发布，kmod 包对
-          # kernel (= LINUX_VERSION~VERMAGIC-rRELEASE) 有严格依赖。自编译内核的
-          # .vermagic 必须与官方 kmods 目录的 hash 完全一致，apk 才能安装官方 kmod。
-          # 官方 25.12.2 rockchip/armv8: 6.12.103-1-9695dbb0de913313770c73e57b594a48
-          EXPECT="9695dbb0de913313770c73e57b594a48"
-          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null)
-          if [ -n "$VF" ]; then
-            ACTUAL=$(tr -d '[:space:]' < "$VF")
-          else
-            # BUILDBOT 可能清理 build_dir；改从 staging_dir 的 kernel.version 取
-            KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null)
-            if [ -z "$KV" ]; then
-              echo "::error::找不到 .vermagic 或 kernel.version，无法校验 kmod 兼容性"
-              exit 1
-            fi
-            # 形如 6.12.103~9695dbb0...-r1，抽 ~ 与 -r 之间的 hash
-            ACTUAL=$(tr -d '[:space:]' < "$KV" | sed -E 's/^[^~]*~([0-9a-f]+)-r[0-9]+$/\1/')
-          fi
-          echo "自编译 vermagic: $ACTUAL"
-          echo "官方 vermagic  : $EXPECT"
-          if [ "$ACTUAL" != "$EXPECT" ]; then
-            echo "::error::vermagic 不一致：官方 kmod 将无法安装。"
-            echo "自编译内核 .config.set 与官方 buildbot 配置仍有差异，需继续对齐 CONFIG_KERNEL_*/全局开关。"
-            exit 1
-          fi
-          echo "校验通过：自编译内核可直接安装官方 kmods 源里的内核模块。"
+          # 自编译内核 vermagic 与官方 kmods(9695dbb0) 不同，官方 kmod 无法安装。
+          # 改为把本次编译产生的同源 kmod 包发布成 apk 仓库，固件 apk 源指向它，
+          # 这样 apk install kmod-* 的 kernel 依赖与本机内核 100% 匹配。
+          set -e
+          PKGDIR=bin/targets/rockchip/armv8/packages
+          REPO_DIR="$GITHUB_WORKSPACE/kmod-repo"
+          mkdir -p "$REPO_DIR"
+          cp $PKGDIR/kmod-*.apk "$REPO_DIR"/
+          COUNT=$(ls "$REPO_DIR"/kmod-*.apk 2>/dev/null | wc -l)
+          echo "kmod 包数量: $COUNT"
+          [ "$COUNT" -gt 0 ] || { echo "::error::没有编译出 kmod 包"; exit 1; }
+          # 记录实际内核版本字符串，供校验依赖用
+          KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null)
+          KVER=$(tr -d '[:space:]' < "$KV")
+          echo "本次内核版本: $KVER"
+          echo "$KVER" > "$REPO_DIR/kernel.version.txt"
+          # 用 build 自带的 apk 工具生成仓库索引（无签名，apk 接受第三方未签名源）
+          (cd "$REPO_DIR" && "$GITHUB_WORKSPACE/immwrt/staging_dir/host/bin/apk" mkndx \
+            --output packages.adb *.apk)
+          ls -lh "$REPO_DIR"/packages.adb
+          # 本地验证索引可被 apk 读取
+          "$GITHUB_WORKSPACE/immwrt/staging_dir/host/bin/apk" adbdump --format json \
+            "$REPO_DIR/packages.adb" | head -c 300; echo
+
+      - name: 发布 kmod 源到 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: neo4-kmods
+          files: kmod-repo/*
+          force_update: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 分区表转换为 GPT
         working-directory: immwrt

@@ -216,23 +216,16 @@ build_native() {
   info "开始编译（jobs=$JOBS，预计 1~3 小时）..."
   make -j"$JOBS" V=s
 
-  # 校验 kmod 兼容性：自编译内核 .vermagic 必须与官方 kmods 目录 hash 一致，
-  # 否则固件内置 distfeeds.list 里的官方 kmods 源无法满足 kmod 包的 kernel 依赖。
-  info "校验 kmod 兼容性（vermagic）..."
-  local EXPECT="9695dbb0de913313770c73e57b594a48"
-  local VF KV ACTUAL
-  VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null || true)
-  if [ -n "$VF" ]; then
-    ACTUAL=$(tr -d '[:space:]' < "$VF")
-  else
-    KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null || true)
-    [ -n "$KV" ] || die "找不到 .vermagic 或 kernel.version，无法校验 kmod 兼容性"
-    ACTUAL=$(tr -d '[:space:]' < "$KV" | sed -E 's/^[^~]*~([0-9a-f]+)-r[0-9]+$/\1/')
+  # kmod 方案：官方 kmod 依赖的 vermagic(9695dbb0) 与自编译内核不同，无法安装。
+  # 固件内置 distfeeds.list 指向本仓库 GitHub Release 的「同源 kmod 源」（CI 发布），
+  # 本地构建只记录实际内核版本供核对，不再强制要求与官方 hash 一致。
+  info "kmod 兼容性：使用自编译同源 kmod 源（GitHub Release tag neo4-kmods）"
+  local KV KVER
+  KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null || true)
+  if [ -n "$KV" ]; then
+    KVER=$(tr -d '[:space:]' < "$KV")
+    info "  自编译内核版本: $KVER（同源 kmod 将匹配此版本）"
   fi
-  info "  自编译 vermagic: $ACTUAL"
-  info "  官方 vermagic  : $EXPECT"
-  [ "$ACTUAL" = "$EXPECT" ] || die "vermagic 不一致：官方 kmod 将无法安装，请排查内核配置差异"
-
   info "分区表转换为 GPT ..."
   python3 "$SCRIPT_DIR/neo4-gpt-convert.py" bin/targets/rockchip/armv8 \
     || die "GPT 转换失败（需要 gdisk/sgdisk，请 apt install gdisk）"
