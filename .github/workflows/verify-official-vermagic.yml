@@ -15,60 +15,49 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential flex bison gawk gettext git libncurses5-dev \
-            libssl-dev python3 python3-setuptools python3-pyelftools \
-            rsync unzip zlib1g-dev file wget ccache
+          sudo apt-get install -y --no-install-recommends build-essential flex bison gawk gettext git libncurses5-dev libssl-dev python3 python3-setuptools python3-pyelftools rsync unzip zlib1g-dev file wget ccache
 
-      - name: Clone v25.12.2 + feeds (official buildinfo commits)
+      - name: Clone source and feeds
         working-directory: repo
         run: |
           git clone --depth 1 --branch v25.12.2 https://github.com/immortalwrt/immortalwrt.git immwrt
           cd immwrt
-          # 用官方 feeds.buildinfo 的 commit（与 feeds.conf.default 一致，只差 video）
           ./scripts/feeds update -a
           ./scripts/feeds install packages luci routing telephony
 
-      - name: Test A: official config.buildinfo verbatim (no NEO4 device)
+      - name: Test A - official config.buildinfo verbatim
         working-directory: repo/immwrt
         run: |
-          BASE="https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8"
-          curl -sL "$BASE/config.buildinfo" -o .config
-          echo "=== config.buildinfo 行数 ==="
+          curl -sL https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8/config.buildinfo -o .config
           wc -l .config
-          make defconfig >/dev/null 2>&1
-          make -j2 target/linux/compile >/tmp/a.log 2>&1 || { tail -20 /tmp/a.log; }
+          make defconfig > /tmp/defcfg_a.log 2>&1
+          echo "defconfig_rc=$?"
+          make -j2 target/linux/compile > /tmp/compile_a.log 2>&1
           VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
           if [ -n "$VF" ]; then
-            echo "A_OFFICIAL_VERMAGIC=$(cat $VF)"
+            echo "A_VERMAGIC=$(cat $VF)"
             grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/a.sety
             echo "A_LINES=$(wc -l < /tmp/a.sety)"
-            echo "A_HAS_NEO4=$(grep -c 'DEVICE_friendlyarm_nanopi-neo4' .config || true)"
           else
-            echo "A_OFFICIAL_VERMAGIC=NONE"
+            echo "A_VERMAGIC=NONE"
+            tail -20 /tmp/compile_a.log
           fi
 
-      - name: Test B: official config + video feed installed
+      - name: Test B - with video feed
         working-directory: repo/immwrt
         run: |
-          # 装 video feed，看是否改变内核配置（qt5 循环依赖是否仍存在）
-          ./scripts/feeds install video 2>&1 | tail -5 || echo "video install failed"
-          make defconfig >/tmp/defcfg.log 2>&1; RC=$?
-          echo "defconfig rc=$RC"
-          if [ $RC -ne 0 ]; then
-            echo "=== defconfig 失败（循环依赖等）==="
-            grep -iE "error|recursive|dependency" /tmp/defcfg.log | head -10
-            echo "B_OFFICIAL_VERMAGIC=DEFCONFIG_FAILED"
+          ./scripts/feeds install video > /tmp/video_install.log 2>&1
+          echo "video_install_rc=$?"
+          make defconfig > /tmp/defcfg_b.log 2>&1
+          echo "defconfig_rc=$?"
+          grep -iE "error|recursive dependency" /tmp/defcfg_b.log | head -10 || true
+          make -j2 target/linux/compile > /tmp/compile_b.log 2>&1
+          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
+          if [ -n "$VF" ]; then
+            echo "B_VERMAGIC=$(cat $VF)"
+            grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/b.sety
+            echo "B_LINES=$(wc -l < /tmp/b.sety)"
+            diff -u /tmp/a.sety /tmp/b.sety | head -40 || true
           else
-            make -j2 target/linux/compile >/tmp/b.log 2>&1 || { tail -20 /tmp/b.log; }
-            VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
-            if [ -n "$VF" ]; then
-              echo "B_OFFICIAL_VERMAGIC=$(cat $VF)"
-              grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/b.sety
-              echo "B_LINES=$(wc -l < /tmp/b.sety)"
-              echo "=== A vs B diff ==="
-              diff -u /tmp/a.sety /tmp/b.sety | head -40 || true
-            else
-              echo "B_OFFICIAL_VERMAGIC=NONE"
-            fi
+            echo "B_VERMAGIC=NONE"
           fi
