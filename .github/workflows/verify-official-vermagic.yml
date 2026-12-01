@@ -1,4 +1,4 @@
-name: Verify official vermagic (config.buildinfo as-is)
+name: Verify official vermagic
 
 on:
   workflow_dispatch:
