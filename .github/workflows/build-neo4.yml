@@ -7,10 +7,6 @@ on:
 
 jobs:
   build:
-    # 需要写权限：把自编译同源 kmod 包发布到 GitHub Release（neo4-kmods tag），
-    # 作为固件 apk 源，解决官方 kmod vermagic 不匹配的问题。
-    permissions:
-      contents: write
     # GitHub 托管 runner（ubuntu-22.04，约 7GB 内存 / 14GB 磁盘）。本工作流已启用「释放磁盘空间」
     # 清理预装冗余软件（腾出 ~10-15GB）并降低编译并行度到 -j2，以尽量适配托管环境的资源限制。
     runs-on: ubuntu-22.04
@@ -51,19 +47,40 @@ jobs:
 
       - name: 克隆 ImmortalWrt 源码（固定 v25.12.2 稳定版）
         run: |
-          # 用发布 tag 而非 master 快照：可复现，feeds.conf.default 里的 feed 也锁定到
-          # 该版本对应的固定 commit。已核对 v25.12.2 的 rockchip/armv8、uboot-rockchip
-          # (U-Boot 2025.10)、rkbin、pine64-bin 布局与现有 NEO4 移植补丁完全兼容。
+          # 用发布 tag 而非 master 快照：可复现。已核对 v25.12.2 的 rockchip/armv8、
+          # uboot-rockchip (U-Boot 2025.10)、rkbin、pine64-bin 布局与现有 NEO4 移植补丁完全兼容。
           git clone --depth 1 --branch v25.12.2 \
             https://github.com/immortalwrt/immortalwrt.git immwrt
+
+      - name: 按官方 feeds.buildinfo 对齐 feeds
+        working-directory: immwrt
+        run: |
+          # 内核 vermagic 由 .config.set 决定，而 .config.set 会包含各 feed 包声明的
+          # Kernel-Config override。官方 release 用 feeds.buildinfo 里锁定的 feed commit，
+          # 若我们用不同（或缺失）的 feed，内核配置集合就不同 → vermagic 不同 → 官方 kmod 装不上。
+          # 实测：只装 packages/luci/routing/telephony 且缺失部分 feed 时，
+          # .config.set 为 2618 行（vermagic=be42ab02）；按官方 feeds.buildinfo 全量安装后
+          # 为 2623 行（vermagic=9695dbb0de913313770c73e57b594a48，与官方 kmods 目录一致）。
+          set -e
+          BASE=https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8
+          curl -sL "$BASE/feeds.buildinfo" -o /tmp/feeds.buildinfo
+          echo "=== 官方 feeds.buildinfo ==="
+          cat /tmp/feeds.buildinfo
+          cp /tmp/feeds.buildinfo feeds.conf.default
+          ./scripts/feeds update -a
+          echo "=== 校验各 feed 实际 commit ==="
+          while read -r _ name url; do
+            dir="feeds/$(basename "$url" .git)"
+            actual=$(git -C "$dir" rev-parse HEAD 2>/dev/null || echo MISSING)
+            echo "  $name -> $actual"
+          done < /tmp/feeds.buildinfo
 
       - name: 移植 NEO4 设备定义 + U-Boot
         working-directory: immwrt
         run: |
-          ./scripts/feeds update -a
-          # 不要安装 video 源：master 快照里 video/qt5 存在循环依赖，
-          # 一旦装入配置树，make defconfig 会中断，导致 U-Boot/ATF 等包无法选中。
-          ./scripts/feeds install packages luci routing telephony
+          # 按官方 feeds.buildinfo 安装全部 feed（该清单本身不含 video，
+          # 因此不会出现 qt5 循环依赖导致 defconfig 中断的问题）。
+          ./scripts/feeds install -a
 
           cat >> target/linux/rockchip/image/armv8.mk <<'EOF'
 
@@ -121,114 +138,53 @@ jobs:
           echo "=== uci-defaults 权限 ==="
           ls -l files/etc/uci-defaults/
 
-      - name: 配置（target=rockchip/armv8, device=nanopi-neo4 + LuCI）
+      - name: 配置（官方 config.buildinfo 为底 + NEO4 设备）
         working-directory: immwrt
         run: |
-          cat > .config <<'EOF'
-          CONFIG_TARGET_rockchip=y
-          CONFIG_TARGET_rockchip_armv8=y
-          CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-neo4=y
-          # ---- kmod 兼容性：复刻官方 v25.12.2 buildbot 的内核配置 ----
-          # 内核 .vermagic = md5(sort(grep '=[ym]' .config.set))。官方 release 用
-          # BUILDBOT 默认构建，开了 ALL_KMODS(所有 kmod 包=m) 和一批 CONFIG_KERNEL_*。
-          # 少任何一项都会让 vermagic 与官方 kmods 目录 hash 不同，官方 kmod 装不上。
-          # 这几行直接抄自官方 config.buildinfo（同 tag 同 target 的权威配置）。
-          CONFIG_ALL_KMODS=y
-          CONFIG_ALL_NONSHARED=y
-          # DEVEL 让 kmod-usb-test(DEPENDS:=@DEVEL) 可见，ALL_KMODS 才能带出 CONFIG_USB_TEST=m
-          CONFIG_DEVEL=y
-          # 关掉 REDUCED，否则它与 DEBUG_INFO_BTF 互斥，BTF 三项会被 kconfig 回退掉
-          # CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
-          CONFIG_KERNEL_ARM_PMU=y
-          CONFIG_KERNEL_ARM_PMUV3=y
-          CONFIG_KERNEL_BPF_EVENTS=y
-          CONFIG_KERNEL_BPF_STREAM_PARSER=y
-          CONFIG_KERNEL_DEBUG_INFO_BTF=y
-          CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y
-          CONFIG_KERNEL_FTRACE=y
-          CONFIG_KERNEL_KPROBES=y
-          CONFIG_KERNEL_KPROBE_EVENTS=y
-          CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y
-          CONFIG_KERNEL_NETKIT=y
-          CONFIG_KERNEL_PERF_EVENTS=y
-          CONFIG_KERNEL_XDP_SOCKETS=y
-          CONFIG_KERNEL_BUILD_USER="buildbot"
-          CONFIG_KERNEL_BUILD_DOMAIN="buildbot.infra.immortalwrt.org"
-          CONFIG_PACKAGE_luci=y
-          CONFIG_PACKAGE_luci-ssl=y
-          # LuCI 简体中文语言包（ImmortalWrt luci feed 里 po 目录为 zh_Hans，
-          # 但 LUCI_LC_ALIAS.zh_Hans=zh-cn，包名仍是 luci-i18n-base-zh-cn）。
-          CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
-          # DHCPv6 客户端（lan6 接口依赖），显式选中避免被裁剪
-          CONFIG_PACKAGE_odhcp6c=y
-          # root 分区 4GB：squashfs 之外的空间由 fstools 作为 overlay，
-          # 即「软件包可用磁盘空间」约 4GB（默认仅约 160MB）。
-          CONFIG_TARGET_ROOTFS_PARTSIZE=4096
-          # eMMC 剩余空间自动分区 / 格式化 / 挂载所需工具
-          CONFIG_PACKAGE_parted=y
-          CONFIG_PACKAGE_e2fsprogs=y
-          CONFIG_PACKAGE_block-mount=y
-          CONFIG_PACKAGE_kmod-fs-ext4=y
-          CONFIG_PACKAGE_kmod-usb3=y
-          CONFIG_PACKAGE_kmod-usb-storage=y
-          CONFIG_PACKAGE_kmod-usb-storage-uas=y
-          CONFIG_PACKAGE_kmod-brcmfmac=y
-          # 手册踩坑 #15：AP6212/BCM43430 SDIO 必须用 cypress-firmware-43430-sdio
-          # （PROVIDES:=brcmfmac-firmware-43430-sdio），它同时创建 .bin 软链。
-          # brcmfmac-firmware-43430-sdio 只是虚拟 provides 名，不是真实包，
-          # 因此显式选中真实包，避免出厂无 phy0 / 无 wlan0。
-          CONFIG_PACKAGE_cypress-firmware-43430-sdio=y
-          CONFIG_PACKAGE_brcmfmac-firmware-43430-sdio=y
-          CONFIG_PACKAGE_brcmfmac-nvram-43430-sdio=y
-          CONFIG_PACKAGE_wpad-openssl=y
-          CONFIG_PACKAGE_iw=y
-          # 双保险：显式选中 NEO4 的 U-Boot 与 ATF 包，确保即使 defconfig 的
-          # DEFAULT 推导有意外，这两个启动加载器相关包也一定会被构建并安装
-          # 其产物（rk3399-idbloader.bin / rk3399-trust.bin / -uboot.img）。
-          CONFIG_PACKAGE_u-boot-nanopi-neo4-rk3399=y
-          CONFIG_PACKAGE_trusted-firmware-a-rk3399=y
-          EOF
+          # 关键：直接采用官方 25.12.2 rockchip/armv8 的 config.buildinfo 作为 .config 底，
+          # 只把 Target Profile 换成 NanoPi NEO4，不改任何内核选项、不增删 kmod-* 模块。
+          # 这样内核 .config.set 与官方一致 → vermagic = 9695dbb0de913313770c73e57b594a48
+          # → 官方 kmods 源（.../kmods/6.12.103-1-9695dbb0.../packages.adb）可直接安装。
+          set -e
+          BASE=https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8
+          curl -sL "$BASE/config.buildinfo" -o /tmp/official.buildinfo
+          python3 "$GITHUB_WORKSPACE/make-neo4-config.py" \
+            /tmp/official.buildinfo .config
+          echo "=== 生成的 .config 关键项 ==="
+          grep -E "^CONFIG_TARGET|^CONFIG_PACKAGE_(luci|odhcp6c|parted|e2fsprogs|block-mount|wpad|iw|cypress)" .config
+          echo "=== make defconfig ==="
           make defconfig
+          echo "=== defconfig 后确认关键符号 ==="
+          grep -E "^CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-neo4" .config
+          grep -E "^CONFIG_TARGET_ROOTFS_PARTSIZE" .config
+          grep -cE "^CONFIG_PACKAGE_kmod" .config | xargs echo "kmod 包条目数:"
 
       - name: 编译（降并行度 -j2，降低内存峰值）
         working-directory: immwrt
         run: make -j2 V=s
 
-      - name: 生成 self-hosted kmod 源并发布到 Releases
+      - name: 校验 kmod 兼容性（vermagic 必须与官方 kmods 一致）
         working-directory: immwrt
         run: |
-          # 自编译内核 vermagic 与官方 kmods(9695dbb0) 不同，官方 kmod 无法安装。
-          # 改为把本次编译产生的同源 kmod 包发布成 apk 仓库，固件 apk 源指向它，
-          # 这样 apk install kmod-* 的 kernel 依赖与本机内核 100% 匹配。
-          set -e
-          PKGDIR=bin/targets/rockchip/armv8/packages
-          REPO_DIR="$GITHUB_WORKSPACE/kmod-repo"
-          mkdir -p "$REPO_DIR"
-          cp $PKGDIR/kmod-*.apk "$REPO_DIR"/
-          COUNT=$(ls "$REPO_DIR"/kmod-*.apk 2>/dev/null | wc -l)
-          echo "kmod 包数量: $COUNT"
-          [ "$COUNT" -gt 0 ] || { echo "::error::没有编译出 kmod 包"; exit 1; }
-          # 记录实际内核版本字符串，供校验依赖用
-          KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null)
-          KVER=$(tr -d '[:space:]' < "$KV")
-          echo "本次内核版本: $KVER"
-          echo "$KVER" > "$REPO_DIR/kernel.version.txt"
-          # 用 build 自带的 apk 工具生成仓库索引（无签名，apk 接受第三方未签名源）
-          (cd "$REPO_DIR" && "$GITHUB_WORKSPACE/immwrt/staging_dir/host/bin/apk" mkndx \
-            --output packages.adb *.apk)
-          ls -lh "$REPO_DIR"/packages.adb
-          # 本地验证索引可被 apk 读取
-          "$GITHUB_WORKSPACE/immwrt/staging_dir/host/bin/apk" adbdump --format json \
-            "$REPO_DIR/packages.adb" | head -c 300; echo
-
-      - name: 发布 kmod 源到 GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: neo4-kmods
-          files: kmod-repo/*
-          force_update: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 官方 kmod 包按 vermagic 分目录发布，依赖 kernel (= VERSION~VERMAGIC-rRELEASE)。
+          # 只有当自编译内核的 vermagic 与官方 kmods 目录一致时，apk 才能装官方 kmod。
+          # 官方 25.12.2 rockchip/armv8: 6.12.103-1-9695dbb0de913313770c73e57b594a48
+          EXPECT="9695dbb0de913313770c73e57b594a48"
+          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null || true)
+          if [ -n "$VF" ]; then
+            ACTUAL=$(tr -d '[:space:]' < "$VF")
+          else
+            KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null || true)
+            [ -n "$KV" ] || { echo "::error::找不到 .vermagic 或 kernel.version"; exit 1; }
+            ACTUAL=$(tr -d '[:space:]' < "$KV" | sed -E 's/^[^~]*~([0-9a-f]+)-r[0-9]+$/\1/')
+          fi
+          echo "自编译 vermagic: $ACTUAL"
+          echo "官方 vermagic  : $EXPECT"
+          if [ "$ACTUAL" != "$EXPECT" ]; then
+            echo "::error::vermagic 不一致：官方 kmod 将无法安装。"
+            exit 1
+          fi
+          echo "校验通过：可直接从官方 kmods 源安装内核模块。"
 
       - name: 分区表转换为 GPT
         working-directory: immwrt

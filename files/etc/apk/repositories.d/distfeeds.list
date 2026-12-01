@@ -1,9 +1,8 @@
 # 2026-11-10: video feed disabled - 25.12.2 has no aarch64_generic/video/packages.adb (404 on every mirror)
-# 2026-12-01: 自编译固件专用 kmod 源（同源，ABI 100% 匹配）。
-# 官方 kmod 依赖 kernel=6.12.103~9695dbb0...，与本固件内核(be42ab02...)不同，装不上；
-# 本源由每次编译的 kmod-*.apk 生成，发布在 GitHub Release tag neo4-kmods。
-# 放在所有源最前面，确保同名 kmod 优先从此源安装。
-https://github.com/rugayen/immortalwrt-neo4/releases/download/neo4-kmods/packages.adb
+# 2026-12-01: 官方 kmods 源——ImmortalWrt 的内核模块按 vermagic 分目录发布。
+# 本固件用官方 config.buildinfo + 官方 feeds.buildinfo 构建，vermagic 与官方一致
+# （9695dbb0de913313770c73e57b594a48，由构建流程校验），因此可直接安装官方内核模块。
+https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8/kmods/6.12.103-1-9695dbb0de913313770c73e57b594a48/packages.adb
 https://mirrors.vsean.net/openwrt/releases/25.12.2/targets/rockchip/armv8/packages/packages.adb
 https://mirrors.vsean.net/openwrt/releases/25.12.2/packages/aarch64_generic/base/packages.adb
 https://mirrors.vsean.net/openwrt/releases/25.12.2/packages/aarch64_generic/luci/packages.adb

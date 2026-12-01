@@ -140,49 +140,18 @@ PY
 
 write_config() {
   local d="$1"
-  info "写入 .config（目标 rockchip/armv8，设备 nanopi-neo4 + LuCI）..."
-  {
-    echo "CONFIG_TARGET_rockchip=y"
-    echo "CONFIG_TARGET_rockchip_armv8=y"
-    echo "CONFIG_TARGET_rockchip_armv8_DEVICE_friendlyarm_nanopi-neo4=y"
-    # ---- kmod 兼容性：复刻官方 v25.12.2 buildbot 的内核配置 ----
-    # 内核 .vermagic = md5(sort(grep '=[ym]' .config.set))；官方用 ALL_KMODS
-    # + 一批 CONFIG_KERNEL_* 构建。少任何一项 vermagic 都与官方 kmods 目录
-    # hash 不同，官方 kmod 将装不上。抄自官方 config.buildinfo（同 tag/target）。
-    for kv in \
-      "CONFIG_ALL_KMODS=y" \
-      "CONFIG_ALL_NONSHARED=y" \
-      "CONFIG_DEVEL=y" \
-      "CONFIG_KERNEL_ARM_PMU=y" \
-      "CONFIG_KERNEL_ARM_PMUV3=y" \
-      "CONFIG_KERNEL_BPF_EVENTS=y" \
-      "CONFIG_KERNEL_BPF_STREAM_PARSER=y" \
-      "CONFIG_KERNEL_DEBUG_INFO_BTF=y" \
-      "CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y" \
-      "CONFIG_KERNEL_FTRACE=y" \
-      "CONFIG_KERNEL_KPROBES=y" \
-      "CONFIG_KERNEL_KPROBE_EVENTS=y" \
-      "CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y" \
-      "CONFIG_KERNEL_NETKIT=y" \
-      "CONFIG_KERNEL_PERF_EVENTS=y" \
-      "CONFIG_KERNEL_XDP_SOCKETS=y" \
-      'CONFIG_KERNEL_BUILD_USER="buildbot"' \
-      'CONFIG_KERNEL_BUILD_DOMAIN="buildbot.infra.immortalwrt.org"'; do
-      echo "$kv"
-    done
-    # 关掉 REDUCED，否则与 DEBUG_INFO_BTF 互斥，BTF 三项被 kconfig 回退
-    echo "# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set"
-    # root 分区 4GB：squashfs 之外的空间由 fstools 作为 overlay（软件包可用空间）
-    echo "CONFIG_TARGET_ROOTFS_PARTSIZE=4096"
-    # 双保险：显式选中 NEO4 的 U-Boot 与 ATF 包，确保即使 defconfig 的 DEFAULT
-    # 推导有意外，这两个启动加载器包也一定会被构建并安装其产物
-    # （rk3399-idbloader.bin / rk3399-trust.bin / -uboot.img）。
-    echo "CONFIG_PACKAGE_u-boot-nanopi-neo4-rk3399=y"
-    echo "CONFIG_PACKAGE_trusted-firmware-a-rk3399=y"
-    for p in "${EXTRA_PACKAGES[@]}"; do
-      echo "CONFIG_PACKAGE_${p}=y"
-    done
-  } > "$d/.config"
+  # 以官方 25.12.2 rockchip/armv8 的 config.buildinfo 为底，只把 Target Profile 换成
+  # NanoPi NEO4，不改任何内核选项、不增删 kmod-* 模块 —— 这样内核 vermagic 与官方
+  # kmods 目录一致，可直接安装官方内核模块。生成逻辑见 make-neo4-config.py（CI 同源）。
+  info "按官方 config.buildinfo 生成 .config（NEO4 profile）..."
+  local base="https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8"
+  local tmpb="$d/.official.buildinfo"
+  if [ ! -s "$tmpb" ]; then
+    curl -sL --retry 5 --retry-all-errors --retry-delay 2 "$base/config.buildinfo" -o "$tmpb" \
+      || die "下载官方 config.buildinfo 失败"
+  fi
+  python3 "$SCRIPT_DIR/make-neo4-config.py" "$tmpb" "$d/.config" \
+    || die "生成 .config 失败"
 }
 
 build_native() {
@@ -198,14 +167,15 @@ build_native() {
     git clone --depth 1 --branch "$IMMORTALWRT_BRANCH" "$IMMORTALWRT_REPO" "$WORKDIR"
 
   cd "$WORKDIR"
-  info "更新并安装 feeds ..."
+  info "按官方 feeds.buildinfo 对齐 feeds ..."
+  # 内核 vermagic 取决于各 feed 包声明的 Kernel-Config override，必须与官方 release
+  # 使用的 feed commit 一致，否则 .config.set 不同 → vermagic 不同 → 官方 kmod 装不上。
+  # 官方 feeds.buildinfo 本身不含 video（也避免 qt5 循环依赖导致 defconfig 中断）。
+  local base="https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8"
+  curl -sL --retry 5 --retry-all-errors --retry-delay 2 "$base/feeds.buildinfo" \
+    -o feeds.conf.default || die "下载官方 feeds.buildinfo 失败"
   ./scripts/feeds update -a
-  # 关键：不要安装 video 源。master 当前快照里 video 源的
-  # feeds/video/frameworks/qt5/qt5base/Config.in 存在循环依赖，一旦被装进配置树，
-  # make defconfig 会报 "recursive dependency detected" 并中断，导致 U-Boot / ATF 等
-  # 依赖 DEFAULT 选中的包无法被选中，最终镜像打包阶段找不到
-  # rk3399-idbloader.bin / rk3399-trust.bin。路由器固件只需 base(内置)+packages+luci。
-  ./scripts/feeds install packages luci routing telephony
+  ./scripts/feeds install -a
 
   apply_patches "$WORKDIR"
   write_config "$WORKDIR"
@@ -216,16 +186,22 @@ build_native() {
   info "开始编译（jobs=$JOBS，预计 1~3 小时）..."
   make -j"$JOBS" V=s
 
-  # kmod 方案：官方 kmod 依赖的 vermagic(9695dbb0) 与自编译内核不同，无法安装。
-  # 固件内置 distfeeds.list 指向本仓库 GitHub Release 的「同源 kmod 源」（CI 发布），
-  # 本地构建只记录实际内核版本供核对，不再强制要求与官方 hash 一致。
-  info "kmod 兼容性：使用自编译同源 kmod 源（GitHub Release tag neo4-kmods）"
-  local KV KVER
-  KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null || true)
-  if [ -n "$KV" ]; then
-    KVER=$(tr -d '[:space:]' < "$KV")
-    info "  自编译内核版本: $KVER（同源 kmod 将匹配此版本）"
+  # kmod 兼容性校验：自编译内核 vermagic 必须与官方 kmods 目录一致，
+  # 否则固件内置的官方 kmods 源无法满足 kmod 包的 kernel 依赖。
+  info "校验 kmod 兼容性（vermagic）..."
+  local EXPECT="9695dbb0de913313770c73e57b594a48"
+  local VF KV ACTUAL
+  VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit 2>/dev/null || true)
+  if [ -n "$VF" ]; then
+    ACTUAL=$(tr -d '[:space:]' < "$VF")
+  else
+    KV=$(find staging_dir -name kernel.version -print -quit 2>/dev/null || true)
+    [ -n "$KV" ] || die "找不到 .vermagic 或 kernel.version，无法校验 kmod 兼容性"
+    ACTUAL=$(tr -d '[:space:]' < "$KV" | sed -E 's/^[^~]*~([0-9a-f]+)-r[0-9]+$/\1/')
   fi
+  info "  自编译 vermagic: $ACTUAL"
+  info "  官方 vermagic  : $EXPECT"
+  [ "$ACTUAL" = "$EXPECT" ] || die "vermagic 不一致：官方 kmod 将无法安装"
   info "分区表转换为 GPT ..."
   python3 "$SCRIPT_DIR/neo4-gpt-convert.py" bin/targets/rockchip/armv8 \
     || die "GPT 转换失败（需要 gdisk/sgdisk，请 apt install gdisk）"

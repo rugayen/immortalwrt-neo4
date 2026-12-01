@@ -65,34 +65,25 @@ jobs:
             echo "  feeds/$d Makefile 数: $c"
           done
 
-      - name: Test A - official config.buildinfo verbatim
+      - name: Test A - NEO4 single-device config
         working-directory: repo/immwrt
         run: |
           BASE=https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8
-          curl -sL "$BASE/config.buildinfo" -o .config
-          echo "config.buildinfo 行数: $(wc -l < .config)"
-          make defconfig > /tmp/defcfg_a.log 2>&1
+          curl -sL "$BASE/config.buildinfo" -o /tmp/official.buildinfo
+          echo "=== 生成 NEO4 单设备配置 ==="
+          python3 repo/make-neo4-config.py /tmp/official.buildinfo .config
+          make defconfig > /tmp/defcfg.log 2>&1
           echo "defconfig_rc=$?"
-          grep -iE "error|recursive dependency" /tmp/defcfg_a.log | head -10 || true
-          echo "=== .config 中的 TARGET/DEVICE 项 ==="
+          grep -iE "error|recursive dependency" /tmp/defcfg.log | head -10 || true
           grep -E "^CONFIG_TARGET" .config | head -8
-          echo "=== 开始编译内核（实时输出） ==="
-          make -j2 target/linux/compile 2>&1 | tail -60
+          echo "=== 编译内核 ==="
+          make -j2 target/linux/compile 2>&1 | tail -30
           echo "compile_done"
-          VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
-          if [ -n "$VF" ]; then
-            echo "A_VERMAGIC=$(cat $VF)"
-            grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/a.sety
-            echo "A_LINES=$(wc -l < /tmp/a.sety)"
-          else
-            echo "A_VERMAGIC=NONE"
-            echo "=== build_dir 下的 linux 目录 ==="
-            find build_dir -maxdepth 3 -type d -name 'linux-*' 2>/dev/null | head
-          fi
-          echo "=== 无论如何都算一次 md5 便于交叉核对 ==="
           for d in $(find build_dir -maxdepth 4 -type d -name 'linux-6.12*' 2>/dev/null); do
             if [ -f "$d/.config.set" ]; then
-              echo "SET_MD5_$d=$(grep '=[ym]' $d/.config.set | LC_ALL=C sort | md5sum | cut -d' ' -f1)"
-              echo "SET_LINES_$d=$(grep '=[ym]' $d/.config.set | wc -l)"
+              echo "NEO4_SET_MD5=$(grep '=[ym]' $d/.config.set | LC_ALL=C sort | md5sum | cut -d' ' -f1)"
+              echo "NEO4_SET_LINES=$(grep '=[ym]' $d/.config.set | wc -l)"
+              echo "NEO4_VERMAGIC=$(cat $d/.vermagic 2>/dev/null || echo NONE)"
             fi
           done
+          echo "TARGET_MD5=9695dbb0de913313770c73e57b594a48"
