@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gettext git libncurses5-dev libssl-dev python3 python3-distutils \
         python3-setuptools python3-pyelftools python3-dev swig \
         rsync unzip zlib1g-dev file wget vim ca-certificates gdisk \
+        libelf-dev libdw-dev \
         ccache bash sudo && \
     rm -rf /var/lib/apt/lists/*
 
