@@ -71,7 +71,7 @@ jobs:
           BASE=https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8
           curl -sL "$BASE/config.buildinfo" -o /tmp/official.buildinfo
           echo "=== 生成 NEO4 单设备配置 ==="
-          python3 repo/make-neo4-config.py /tmp/official.buildinfo .config
+          python3 ../make-neo4-config.py /tmp/official.buildinfo .config
           make defconfig > /tmp/defcfg.log 2>&1
           echo "defconfig_rc=$?"
           grep -iE "error|recursive dependency" /tmp/defcfg.log | head -10 || true
