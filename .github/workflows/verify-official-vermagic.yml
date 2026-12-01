@@ -74,16 +74,25 @@ jobs:
           make defconfig > /tmp/defcfg_a.log 2>&1
           echo "defconfig_rc=$?"
           grep -iE "error|recursive dependency" /tmp/defcfg_a.log | head -10 || true
-          make -j2 target/linux/compile > /tmp/compile_a.log 2>&1
-          echo "compile_rc=$?"
+          echo "=== .config 中的 TARGET/DEVICE 项 ==="
+          grep -E "^CONFIG_TARGET" .config | head -8
+          echo "=== 开始编译内核（实时输出） ==="
+          make -j2 target/linux/compile 2>&1 | tail -60
+          echo "compile_done"
           VF=$(find build_dir -name .vermagic -path '*linux*' -print -quit)
           if [ -n "$VF" ]; then
             echo "A_VERMAGIC=$(cat $VF)"
             grep '=[ym]' $(dirname $VF)/.config.set | LC_ALL=C sort > /tmp/a.sety
             echo "A_LINES=$(wc -l < /tmp/a.sety)"
-            echo "A_TARGET=$(grep -c 'DEVICE_friendlyarm_nanopi-neo4' .config || true)"
           else
             echo "A_VERMAGIC=NONE"
-            echo "--- compile 日志尾部 ---"
-            tail -30 /tmp/compile_a.log
+            echo "=== build_dir 下的 linux 目录 ==="
+            find build_dir -maxdepth 3 -type d -name 'linux-*' 2>/dev/null | head
           fi
+          echo "=== 无论如何都算一次 md5 便于交叉核对 ==="
+          for d in $(find build_dir -maxdepth 4 -type d -name 'linux-6.12*' 2>/dev/null); do
+            if [ -f "$d/.config.set" ]; then
+              echo "SET_MD5_$d=$(grep '=[ym]' $d/.config.set | LC_ALL=C sort | md5sum | cut -d' ' -f1)"
+              echo "SET_LINES_$d=$(grep '=[ym]' $d/.config.set | wc -l)"
+            fi
+          done
