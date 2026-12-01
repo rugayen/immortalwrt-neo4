@@ -692,8 +692,16 @@ workflow 与本地脚本的 `.config`；保留编译后的 vermagic 强校验作
 2026-11-30T20:07:23.8249179Z mkdir -p /home/runner/work/immortalwrt-neo4/immortalwrt-neo4/immwrt/staging_dir/target-aarch64_generic_musl/root-rockchip/stamp
 ```
 
-**根因分析 / 解决方案 / 修复提交 / 新 run**：由自动闭环在诊断修复后回填。
+**根因分析**：官方 kmod 依赖 kernel=6.12.103~9695dbb0...，自编译内核 vermagic 经 6 轮诊断
+确认无法从 config.buildinfo 复刻（我们的 .config.set 已与官方展开逐字节一致 = be42ab02，
+但官方 kmods 仍是 9695dbb0，来自 buildbot 内部完整构建状态）。
 
+**最终方案**（用户选择，commit `cb52313`）：改用**自编译同源 kmod 源**。
+CI 编译后把同源 kmod-*.apk 用 `apk mkndx` 生成 packages.adb，发布到 GitHub Release
+tag `neo4-kmods`；固件 distfeeds.list 指向该 Release。ABI 100% 匹配、可长期维护。
 
-- **本次报错摘录已输出**：见上方代码块 / `logs/run46463660121_errors.txt`
-- **下一步**：自动闭环将分析根因、修改代码、push 并触发新 run，然后重启监控。
+**新 run**：`46554009384`，步骤 #10 生成 kmod 源 / #11 发布 Release / #12 GPT / #13 上传。
+闭环监控 `H77Ffh`。成功后固件可 `apk add kmod-*` 从同源源安装。
+
+- **诊断日志**：`logs/run46408879561_*`、`logs/run46421714596_*`、`logs/run46463660121_*`
+- **诊断 workflow**：`.github/workflows/diagnose-vermagic.yml`（保留供以后核对内核配置）
