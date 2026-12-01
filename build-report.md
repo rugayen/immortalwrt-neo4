@@ -705,3 +705,53 @@ tag `neo4-kmods`；固件 distfeeds.list 指向该 Release。ABI 100% 匹配、�
 
 - **诊断日志**：`logs/run46408879561_*`、`logs/run46421714596_*`、`logs/run46463660121_*`
 - **诊断 workflow**：`.github/workflows/diagnose-vermagic.yml`（保留供以后核对内核配置）
+
+## ✅ 构建成功 —— 2026-12-01 12:05 UTC
+
+- **成功 run**：`46595521864`
+- **artifact id**：`15485398392`
+- **固件目录**：`firmware-dhcp/`
+
+```text
+immortalwrt-25.12.2-rockchip-armv8-friendlyarm_nanopi-neo4-ext4-sysupgrade.img.gz              24348725 bytes
+immortalwrt-25.12.2-rockchip-armv8-friendlyarm_nanopi-neo4-squashfs-sysupgrade.img.gz          21919092 bytes
+immortalwrt-25.12.2-rockchip-armv8-friendlyarm_nanopi-neo4.bom.cdx.json                           27222 bytes
+immortalwrt-25.12.2-rockchip-armv8-friendlyarm_nanopi-neo4.manifest                                6343 bytes
+immortalwrt-neo4-ext4-eflasher.img.gz                                                          24348470 bytes
+immortalwrt-neo4-squashfs-eflasher.img.gz                                                      21918841 bytes
+```
+
+自动闭环结束：固件与 eFlasher 专用包已输出到 `firmware-dhcp/`，已复制到桌面 `/c/Users/rugayen/Desktop/immortalwrt-neo4-squashfs-eflasher-ops-handbook.img.gz`。
+整盘刷写只使用 `*-eflasher.img.gz`；原生 sysupgrade 包不作为交付物。
+
+
+## 最终成功：官方 kmod 源可用（run 46595521864，commit a4dd061）
+
+### 结果
+- GitHub run `46595521864` → **success**，13 个步骤全部 success（含 #11 vermagic 校验）。
+- 固件内核包版本：**`kernel - 6.12.103~9695dbb0de913313770c73e57b594a48-r1`**
+  → 与官方 kernel 包版本**逐字符相同**，apk 依赖 `kernel (= ...)` 可满足。
+
+### 关键做法（用户方案，已验证）
+1. **feeds 对齐官方**：`feeds.buildinfo` 覆盖 `feeds.conf.default` + `feeds install -a`。
+2. **配置用官方 config.buildinfo 为底**：新增 `make-neo4-config.py`（CI 与本地同源），
+   删 63 个其它设备行、去 MULTI_PROFILE/ALL_PROFILES、rootfs 改 4GB、加 NEO4 设备行
+   与本项目包选择（均为非 kmod-*，不改内核 .config.set）。
+3. 官方 kmods 源置于 distfeeds.list 首位；不建任何自建源。
+4. 保留 vermagic 强校验（必须 == 9695dbb0de913313770c73e57b594a48），不匹配即失败不交付。
+
+### 之前失败的真正原因
+feeds 不完整（只装 3 个 feed，routing/telephony 的 Kernel-Config override 缺席）
+→ .config.set 少 5 行（2618 vs 2623）→ vermagic 错。此前反复补 CONFIG_KERNEL_* 是错方向。
+
+### 固件内实测（从镜像解包验证）
+- GPT 分区：boot 16MB @32MB + root 4096MB @64MB
+- `etc/apk/repositories.d/distfeeds.list` 首位 = 官方 kmods 源
+- `etc/openwrt_release`：ImmortalWrt 25.12.2 r38135-0c4cd0f9920a
+- 官方 kmods 源与示例包均 http=200 可下载
+
+### 产物（firmware-dhcp/）
+- `immortalwrt-neo4-squashfs-eflasher.img.gz` 21M ← 推荐，eFlasher 刷 eMMC
+- `immortalwrt-neo4-ext4-eflasher.img.gz` 24M
+- 原生 sysupgrade 包、manifest、SBOM(bom.cdx.json)
+- 已复制到桌面：`immortalwrt-neo4-squashfs-eflasher-ops-handbook.img.gz`
