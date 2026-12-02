@@ -66,6 +66,27 @@
 
 ## 3. 产物
 
+### 预编译固件（Releases）
+
+已编译好的固件发布在 GitHub Releases，无需自建即可下载：
+
+**https://github.com/rugayen/immortalwrt-neo4/releases/tag/v25.12.2**
+
+| 资产 | 用途 |
+| --- | --- |
+| `immortalwrt-neo4-squashfs-eflasher.img.gz` | **推荐**：eFlasher 烧写 SD 卡 / eMMC（纯 gzip） |
+| `immortalwrt-neo4-ext4-eflasher.img.gz` | 同上，ext4 根文件系统 |
+| `*-squashfs-sysupgrade.img.gz` | 原生包，用于 balenaEtcher / dd 直接写卡 |
+| `*-ext4-sysupgrade.img.gz` | 原生包，ext4 根文件系统 |
+| `*.manifest` | 固件内包版本清单 |
+| `*.bom.cdx.json` | CycloneDX SBOM 供应链清单 |
+| `SHA256SUMS` | 校验和（`sha256sum -c SHA256SUMS`） |
+
+> 烧写步骤见 [第 5 节](#5-刷写固件)。eFlasher 包是重新压制的纯 gzip，
+> 部分 eFlasher 版本不接受原生包的尾部 JSON 元数据，故整盘刷写请用 eFlasher 包。
+
+### 自行构建
+
 构建成功后产出（文件名带版本号）：
 
 ```
