@@ -1,9 +1,10 @@
 name: Build ImmortalWrt for NanoPi NEO4
 
 on:
+  # 只允许手动触发（workflow_dispatch），不绑定 push ——
+  # 主构建耗时约 5 小时且占用大量资源，避免每次提交 main 都自动跑一遍。
+  # 需要构建时在 Actions → “Build ImmortalWrt for NanoPi NEO4” → Run workflow。
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
   build:

@@ -159,7 +159,8 @@ docker run --rm -it -v "$PWD":/work -w /work neo4-builder \
 ### C. GitHub Actions（云端构建，无需本地 Linux）
 
 1. 把本目录推到你自己的 GitHub 仓库；
-2. **Actions → “Build ImmortalWrt for NanoPi NEO4” → Run workflow**（也可 push 到 `main` 自动触发）；
+2. **Actions → “Build ImmortalWrt for NanoPi NEO4” → Run workflow**（手动触发；
+   主构建不绑定 push，避免每次提交 main 都触发一次 5 小时的全量编译）；
 3. 跑完后在 **Artifacts** 下载 `immortalwrt-neo4` 压缩包；
 4. 本套件的闭环脚本会在构建成功后自动生成 eFlasher 包。
 
